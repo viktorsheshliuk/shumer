@@ -1,0 +1,42 @@
+# Локальні налаштування: паролі до БД та шляхи цього комп'ютера
+/config.php
+/admin/config.php
+/.claude/settings.local.json
+robots.txt
+/*.bak
+.htaccess
+
+# Тимчасові файли OpenCart (самі папки та їх захисні файли залишаються)
+/system/storage/cache/*
+/system/storage/logs/*
+/system/storage/session/*
+/system/storage/upload/*
+/system/storage/download/*
+/system/storage/modification/*
+!/system/storage/**/index.html
+!/system/storage/**/.htaccess
+
+# Згенеровані мініатюри зображень
+/image/cache/
+
+# Дампи бази та архіви
+*.sql
+*.sql.gz
+*.zip
+*.rar
+*.7z
+
+# Логи та резервні копії
+error.log
+*.bak
+*.swp
+*~
+
+# Файли ОС та редакторів
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+CLAUDE.md
