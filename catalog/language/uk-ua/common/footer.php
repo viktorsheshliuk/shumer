@@ -4,7 +4,7 @@
 $_['text_information']  = 'Інформація';
 $_['text_service']      = 'Служба підтримки';
 $_['text_extra']        = 'Додатково';
-$_['text_contact']      = 'Зворотній зв’язок';
+$_['text_contact']      = 'Контакти';
 $_['text_return']       = 'Повернення товару';
 $_['text_sitemap']      = 'Карта сайту';
 $_['text_manufacturer'] = 'Виробники';
@@ -19,3 +19,8 @@ $_['text_order']        = 'Історія замовлень';
 $_['text_wishlist']     = 'Закладки';
 $_['text_newsletter']   = 'Розсилка';
 $_['text_powered']      = 'Працює на <a target="_blank" href="https://ocstore.com/?utm_source=ocstore3_install">ocStore</a><br /> %s &copy; %s';
+$_['text_slogan']       = 'Оптовий та роздрібний продаж снеків';
+$_['text_categories']   = 'Категорії продукції';
+$_['text_about']        = 'Про нас';
+$_['text_contacts']     = 'Наші контакти';
+$_['text_copyright']    = '&copy; 2020&mdash;%s %s.';

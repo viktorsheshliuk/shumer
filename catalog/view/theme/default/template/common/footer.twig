@@ -1,45 +1,58 @@
 <footer>
   <div class="container">
     <div class="row">
-      {% if informations %}
-      <div class="col-sm-3">
-        <h5>{{ text_information }}</h5>
-        <ul class="list-unstyled">
-         {% for information in informations %}
-          <li><a href="{{ information.href }}">{{ information.title }}</a></li>
-          {% endfor %}
-        </ul>
+      <div class="col-sm-12 col-md-4 footer-col">
+        <div class="footer-brand">
+          {% if logo %}
+          <a class="footer-logo" href="{{ home }}"><img src="{{ logo }}" alt="{{ name }}" /></a>
+          {% endif %}
+          <p>{{ text_slogan }}</p>
+        </div>
       </div>
-      {% endif %}
-      <div class="col-sm-3">
-        <h5>{{ text_service }}</h5>
-        <ul class="list-unstyled">
-          <li><a href="{{ contact }}">{{ text_contact }}</a></li>
-          <li><a href="{{ return }}">{{ text_return }}</a></li>
-          <li><a href="{{ sitemap }}">{{ text_sitemap }}</a></li>
-        </ul>
+      <div class="col-sm-4 col-md-3 footer-col footer-section">
+        <h5>
+          <span class="footer-title">{{ text_categories }}</span>
+          <button type="button" class="footer-toggle collapsed" data-toggle="collapse" data-target="#footer-categories" aria-expanded="false" aria-controls="footer-categories">{{ text_categories }}</button>
+        </h5>
+        <div class="collapse footer-list" id="footer-categories">
+          <ul class="list-unstyled">
+            {% for category in categories %}
+            <li><a href="{{ category.href }}">{{ category.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
       </div>
-      <div class="col-sm-3">
-        <h5>{{ text_extra }}</h5>
-        <ul class="list-unstyled">
-          <li><a href="{{ manufacturer }}">{{ text_manufacturer }}</a></li>
-          <li><a href="{{ voucher }}">{{ text_voucher }}</a></li>
-          <li><a href="{{ affiliate }}">{{ text_affiliate }}</a></li>
-          <li><a href="{{ special }}">{{ text_special }}</a></li>
-        </ul>
+      <div class="col-sm-4 col-md-2 footer-col footer-section">
+        <h5>
+          <span class="footer-title">{{ text_about }}</span>
+          <button type="button" class="footer-toggle collapsed" data-toggle="collapse" data-target="#footer-about" aria-expanded="false" aria-controls="footer-about">{{ text_about }}</button>
+        </h5>
+        <div class="collapse footer-list" id="footer-about">
+          <ul class="list-unstyled">
+            {% for information in informations %}
+            <li><a href="{{ information.href }}">{{ information.title }}</a></li>
+            {% endfor %}
+            <li><a href="{{ contact }}">{{ text_contact }}</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="col-sm-3">
-        <h5>{{ text_account }}</h5>
-        <ul class="list-unstyled">
-          <li><a href="{{ account }}">{{ text_account }}</a></li>
-          <li><a href="{{ order }}">{{ text_order }}</a></li>
-          <li><a href="{{ wishlist }}">{{ text_wishlist }}</a></li>
-          <li><a href="{{ newsletter }}">{{ text_newsletter }}</a></li>
-        </ul>
+      <div class="col-sm-4 col-md-3 footer-col footer-contacts">
+        <h5>{{ text_contacts }}</h5>
+        {% if telephone %}
+        <div><a href="tel:{{ telephone_href }}">{{ telephone }}</a></div>
+        {% endif %}
+        {% if email %}
+        <div><a href="mailto:{{ email }}">{{ email }}</a></div>
+        {% endif %}
+        {% if address %}
+        <p>{{ address }}</p>
+        {% endif %}
+        {% if open %}
+        <p>{{ open }}</p>
+        {% endif %}
       </div>
     </div>
-    <hr>
-    <p>{{ powered }}</p>
+    <div class="footer-bottom">{{ copyright }}</div>
   </div>
 </footer>
 {% for style in styles %}

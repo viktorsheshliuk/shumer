@@ -16,20 +16,46 @@ class ControllerCommonFooter extends Controller {
 			}
 		}
 
-		$data['contact'] = $this->url->link('information/contact');
-		$data['return'] = $this->url->link('account/return/add', '', true);
-		$data['sitemap'] = $this->url->link('information/sitemap');
-		$data['tracking'] = $this->url->link('information/tracking');
-		$data['manufacturer'] = $this->url->link('product/manufacturer');
-		$data['voucher'] = $this->url->link('account/voucher', '', true);
-		$data['affiliate'] = $this->url->link('affiliate/login', '', true);
-		$data['special'] = $this->url->link('product/special');
-		$data['account'] = $this->url->link('account/account', '', true);
-		$data['order'] = $this->url->link('account/order', '', true);
-		$data['wishlist'] = $this->url->link('account/wishlist', '', true);
-		$data['newsletter'] = $this->url->link('account/newsletter', '', true);
+		$this->load->model('catalog/category');
 
-		$data['powered'] = sprintf($this->language->get('text_powered'), $this->config->get('config_name'), date('Y', time()));
+		$data['categories'] = array();
+
+		foreach ($this->model_catalog_category->getCategories(0) as $category) {
+			$data['categories'][] = array(
+				'name' => $category['name'],
+				'href' => $this->url->link('product/category', 'path=' . $category['category_id'])
+			);
+		}
+
+		$data['home'] = $this->url->link('common/home');
+		$data['contact'] = $this->url->link('information/contact');
+
+		if ($this->request->server['HTTPS']) {
+			$server = $this->config->get('config_ssl');
+		} else {
+			$server = $this->config->get('config_url');
+		}
+
+		// SVG cannot be uploaded through the image manager, so it lives in the theme
+		$svg = 'view/theme/default/image/shumer-logo.svg';
+
+		if (is_file(DIR_APPLICATION . $svg)) {
+			$data['logo'] = $server . 'catalog/' . $svg;
+		} elseif (is_file(DIR_IMAGE . $this->config->get('config_logo'))) {
+			$data['logo'] = $server . 'image/' . $this->config->get('config_logo');
+		} else {
+			$data['logo'] = '';
+		}
+
+		// Settings are already HTML-escaped when saved in admin
+		$data['name'] = $this->config->get('config_name');
+		$data['telephone'] = $this->config->get('config_telephone');
+		$data['telephone_href'] = preg_replace('/[^0-9+]/', '', $data['telephone']);
+		$data['email'] = $this->config->get('config_email');
+		$data['address'] = nl2br($this->config->get('config_address'));
+		$data['open'] = nl2br($this->config->get('config_open'));
+
+		$data['copyright'] = sprintf($this->language->get('text_copyright'), date('Y'), $data['name']);
 
 		// Whos Online
 		if ($this->config->get('config_customer_online')) {

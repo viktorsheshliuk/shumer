@@ -1,8 +1,136 @@
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-italic-cyrillic-ext.woff2') format('woff2');
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-italic-cyrillic.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-italic-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-italic-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-italic-cyrillic-ext.woff2') format('woff2');
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-italic-cyrillic.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-italic-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: italic;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-italic-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-cyrillic-ext.woff2') format('woff2');
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-cyrillic.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-400-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-cyrillic-ext.woff2') format('woff2');
+	unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-cyrillic.woff2') format('woff2');
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'PT Sans';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('../fonts/pt-sans/pt-sans-700-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 body {
-	font-family: 'Open Sans', sans-serif;
+	font-family: 'PT Sans', sans-serif;
 	font-weight: 400;
 	color: #666;
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 20px;
 	width: 100%;
 }
@@ -319,26 +447,126 @@ div.required .control-label:before {
 /* footer */
 footer {
 	margin-top: 30px;
-	padding-top: 30px;
-	background-color: #303030;
-	border-top: 1px solid #ddd;
-	color: #e2e2e2;
-}
-footer hr {
-	border-top: none;
-	border-bottom: 1px solid #666;
+	padding: 70px 0 30px;
+	background-color: #1f1f1f;
+	color: #dcdcdc;
 }
 footer a {
-	color: #ccc;
+	color: #dcdcdc;
 }
-footer a:hover {
+footer a:hover, footer a:focus {
 	color: #fff;
+}
+footer a:focus-visible, .footer-toggle:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
 }
 footer h5 {
-	font-family: 'Open Sans', sans-serif;
-	font-size: 13px;
-	font-weight: bold;
-	color: #fff;
+	margin: 0 0 20px;
+	font-size: 18px;
+	font-weight: 700;
+	color: #f2f2f2;
+}
+.footer-col {
+	margin-bottom: 30px;
+}
+.footer-section li {
+	margin-bottom: 8px;
+}
+.footer-brand {
+	display: flex;
+	align-items: center;
+	max-width: 270px;
+	padding: 16px;
+	font-size: 16px;
+}
+.footer-brand p {
+	margin: 0;
+}
+.footer-logo {
+	flex: 0 0 auto;
+	margin-right: 20px;
+	background-color: #fff;
+}
+.footer-logo img {
+	display: block;
+	width: 64px;
+	height: auto;
+}
+.footer-contacts p {
+	margin: 18px 0 0;
+}
+.footer-contacts div {
+	margin-bottom: 6px;
+	overflow-wrap: break-word;
+}
+.footer-toggle {
+	display: none;
+}
+.footer-bottom {
+	margin-top: 20px;
+	padding-top: 40px;
+	border-top: 1px solid #666;
+}
+@media (min-width: 768px) {
+	/* На планшете и десктопе списки всегда открыты */
+	.footer-list.collapse {
+		display: block !important;
+		height: auto !important;
+		visibility: visible !important;
+	}
+}
+@media (max-width: 767px) {
+	footer {
+		padding-top: 30px;
+	}
+	.footer-section {
+		margin-bottom: 0;
+		border-bottom: 1px solid #444;
+	}
+	.footer-section h5 {
+		margin: 0;
+	}
+	.footer-title {
+		display: none;
+	}
+	.footer-toggle {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		width: 100%;
+		padding: 14px 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		text-align: left;
+	}
+	.footer-toggle:after {
+		content: '+';
+		margin-left: 15px;
+		font-size: 24px;
+		font-weight: 400;
+		line-height: 1;
+	}
+	.footer-toggle[aria-expanded="true"]:after {
+		content: '\2212';
+	}
+	.footer-list ul {
+		margin-bottom: 0;
+		padding-bottom: 8px;
+	}
+	.footer-list li a {
+		display: inline-block;
+		padding: 3px 0;
+	}
+	.footer-contacts {
+		margin-top: 25px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	footer .collapsing {
+		transition: none;
+	}
 }
 /* alert */
 .alert {
@@ -815,4 +1043,16 @@ html[dir=rtl] #cart .dropdown-menu {
 /* fix oclabs */
 .alert-dismissable .close, .alert-dismissible .close {
 	right: -1px;
+}
+
+/* Широкий контейнер (Bootstrap 3 по умолчанию: 1170px) */
+@media (min-width: 1430px) {
+	.container {
+		width: 1400px;
+	}
+}
+@media (min-width: 1630px) {
+	.container {
+		width: 1600px;
+	}
 }
