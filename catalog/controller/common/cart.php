@@ -47,7 +47,8 @@ class ControllerCommonCart extends Controller {
 			array_multisort($sort_order, SORT_ASC, $totals);
 		}
 
-		$data['text_items'] = sprintf($this->language->get('text_items'), $this->cart->countProducts() + (isset($this->session->data['vouchers']) ? count($this->session->data['vouchers']) : 0), $this->currency->format($total, $this->session->data['currency']));
+		$data['count'] = $this->cart->countProducts() + (isset($this->session->data['vouchers']) ? count($this->session->data['vouchers']) : 0);
+		$data['text_items'] = sprintf($this->language->get('text_items'), $data['count'], $this->currency->format($total, $this->session->data['currency']));
 
 		$this->load->model('tool/image');
 		$this->load->model('tool/upload');
@@ -55,11 +56,8 @@ class ControllerCommonCart extends Controller {
 		$data['products'] = array();
 
 		foreach ($this->cart->getProducts() as $product) {
-			if ($product['image']) {
-				$image = $this->model_tool_image->resize($product['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_cart_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_cart_height'));
-			} else {
-				$image = $this->model_tool_image->resize('placeholder.png', $this->config->get('theme_' . $this->config->get('config_theme') . '_image_cart_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_cart_height'));
-			}
+			// Twice the displayed size (70x105) to stay sharp on high density screens
+			$image = $this->model_tool_image->resize($product['image'] ? $product['image'] : 'placeholder.png', 140, 210);
 
 			$option_data = array();
 
@@ -102,6 +100,7 @@ class ControllerCommonCart extends Controller {
 				'option'    => $option_data,
 				'recurring' => ($product['recurring'] ? $product['recurring']['name'] : ''),
 				'quantity'  => $product['quantity'],
+				'minimum'   => max(1, (int)$product['minimum']),
 				'price'     => $price,
 				'total'     => $total,
 				'href'      => $this->url->link('product/product', 'product_id=' . $product['product_id'])
@@ -130,6 +129,9 @@ class ControllerCommonCart extends Controller {
 			);
 		}
 
+		// The last row is the grand total
+		$data['total'] = $data['totals'] ? $data['totals'][count($data['totals']) - 1]['text'] : '';
+
 		$data['cart'] = $this->url->link('checkout/cart');
 		$data['checkout'] = $this->url->link('checkout/checkout', '', true);
 
@@ -138,5 +140,20 @@ class ControllerCommonCart extends Controller {
 
 	public function info() {
 		$this->response->setOutput($this->index());
+	}
+
+	// Quantity buttons of the side cart. checkout/cart/edit redirects, so it does not suit AJAX.
+	public function update() {
+		if (isset($this->request->post['cart_id']) && isset($this->request->post['quantity']) && (int)$this->request->post['quantity'] > 0) {
+			$this->cart->update($this->request->post['cart_id'], $this->request->post['quantity']);
+
+			unset($this->session->data['shipping_method']);
+			unset($this->session->data['shipping_methods']);
+			unset($this->session->data['payment_method']);
+			unset($this->session->data['payment_methods']);
+			unset($this->session->data['reward']);
+		}
+
+		$this->info();
 	}
 }

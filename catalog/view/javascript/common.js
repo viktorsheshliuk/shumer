@@ -69,15 +69,62 @@ $(document).ready(function() {
 		}
 	});
 
-	// Menu
-	$('#menu .dropdown-menu').each(function() {
-		var menu = $('#menu').offset();
-		var dropdown = $(this).parent().offset();
+	// Mobile menu
+	function toggleMenu(open) {
+		$('body').toggleClass('sh-menu-open', open);
+		$('.sh-burger').attr('aria-expanded', open);
+	}
 
-		var i = (dropdown.left + $(this).outerWidth()) - (menu.left + $('#menu').outerWidth());
+	$('.sh-burger').on('click', function() {
+		toggleMenu(true);
+	});
 
-		if (i > 0) {
-			$(this).css('margin-left', '-' + (i + 10) + 'px');
+	$('.sh-close, .sh-overlay').on('click', function() {
+		toggleMenu(false);
+	});
+
+	$(document).on('keydown', function(e) {
+		if (e.keyCode == 27) {
+			toggleMenu(false);
+		}
+	});
+
+	$(window).on('resize', function() {
+		if (window.innerWidth >= 992) {
+			toggleMenu(false);
+		}
+	});
+
+	// Side cart
+	function toggleCart(open) {
+		if (open == $('body').hasClass('sh-cart-open')) {
+			return;
+		}
+
+		$('body').toggleClass('sh-cart-open', open);
+		$('.sh-cart-toggle').attr('aria-expanded', open);
+
+		if (open) {
+			// the panel is focusable only once it has become visible
+			setTimeout(function() {
+				$('.sh-cart-close').trigger('focus');
+			}, 50);
+		} else {
+			$('.sh-cart-toggle').trigger('focus');
+		}
+	}
+
+	$(document).on('click', '.sh-cart-toggle', function() {
+		toggleCart(true);
+	});
+
+	$(document).on('click', '.sh-cart-close, .sh-cart-overlay', function() {
+		toggleCart(false);
+	});
+
+	$(document).on('keydown', function(e) {
+		if (e.keyCode == 27) {
+			toggleCart(false);
 		}
 	});
 
@@ -137,18 +184,42 @@ $(document).ready(function() {
 
 // Cart add remove functions
 var cart = {
+	// total is a text like "Товарів: 3 (...)", the badge shows only the number
+	'setTotal': function(total) {
+		var count = parseInt((String(total).match(/\d+/) || [0])[0], 10);
+
+		$('#cart-total').text(count).toggleClass('hidden', !count);
+		$('#cart > button').attr('title', total);
+	},
+	// Replaces only the panel content, so an open cart stays open
+	'reload': function() {
+		return $.get('index.php?route=common/cart/info', function(html) {
+			cart.render(html);
+		});
+	},
+	'render': function(html) {
+		$('#cart .sh-cart-content').replaceWith($('<div>').html(html).find('.sh-cart-content'));
+
+		var title = $('<div>').html(html).find('.sh-cart-toggle').attr('title');
+
+		if (title) {
+			cart.setTotal(title);
+		}
+	},
+	// Cart and checkout pages show the cart themselves, so they have to be reloaded
+	'refresh': function() {
+		if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
+			location = 'index.php?route=checkout/cart';
+		} else {
+			cart.reload();
+		}
+	},
 	'add': function(product_id, quantity) {
 		$.ajax({
 			url: 'index.php?route=checkout/cart/add',
 			type: 'post',
 			data: 'product_id=' + product_id + '&quantity=' + (typeof(quantity) != 'undefined' ? quantity : 1),
 			dataType: 'json',
-			beforeSend: function() {
-				$('#cart > button').button('loading');
-			},
-			complete: function() {
-				$('#cart > button').button('reset');
-			},
 			success: function(json) {
 				$('.alert-dismissible, .text-danger').remove();
 
@@ -159,14 +230,11 @@ var cart = {
 				if (json['success']) {
 					$('#content').parent().before('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 
-					// Need to set timeout otherwise it wont update the total
-					setTimeout(function () {
-						$('#cart > button').html('<span id="cart-total"><i class="fa fa-shopping-cart"></i> ' + json['total'] + '</span>');
-					}, 100);
+					cart.setTotal(json['total']);
 
 					$('html, body').animate({ scrollTop: 0 }, 'slow');
 
-					$('#cart > ul').load('index.php?route=common/cart/info ul li');
+					cart.reload();
 				}
 			},
 			error: function(xhr, ajaxOptions, thrownError) {
@@ -175,30 +243,23 @@ var cart = {
 		});
 	},
 	'update': function(key, quantity) {
+		$('#cart .sh-cart-content').addClass('sh-busy');
+
 		$.ajax({
-			url: 'index.php?route=checkout/cart/edit',
+			url: 'index.php?route=common/cart/update',
 			type: 'post',
-			data: 'key=' + key + '&quantity=' + (typeof(quantity) != 'undefined' ? quantity : 1),
-			dataType: 'json',
-			beforeSend: function() {
-				$('#cart > button').button('loading');
-			},
-			complete: function() {
-				$('#cart > button').button('reset');
-			},
-			success: function(json) {
-				// Need to set timeout otherwise it wont update the total
-				setTimeout(function () {
-					$('#cart > button').html('<span id="cart-total"><i class="fa fa-shopping-cart"></i> ' + json['total'] + '</span>');
-				}, 100);
+			data: 'cart_id=' + key + '&quantity=' + quantity,
+			dataType: 'html',
+			success: function(html) {
+				cart.render(html);
 
 				if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
-					location = 'index.php?route=checkout/cart';
-				} else {
-					$('#cart > ul').load('index.php?route=common/cart/info ul li');
+					cart.refresh();
 				}
 			},
 			error: function(xhr, ajaxOptions, thrownError) {
+				$('#cart .sh-cart-content').removeClass('sh-busy');
+
 				alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
 			}
 		});
@@ -209,23 +270,10 @@ var cart = {
 			type: 'post',
 			data: 'key=' + key,
 			dataType: 'json',
-			beforeSend: function() {
-				$('#cart > button').button('loading');
-			},
-			complete: function() {
-				$('#cart > button').button('reset');
-			},
 			success: function(json) {
-				// Need to set timeout otherwise it wont update the total
-				setTimeout(function () {
-					$('#cart > button').html('<span id="cart-total"><i class="fa fa-shopping-cart"></i> ' + json['total'] + '</span>');
-				}, 100);
+				cart.setTotal(json['total']);
 
-				if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
-					location = 'index.php?route=checkout/cart';
-				} else {
-					$('#cart > ul').load('index.php?route=common/cart/info ul li');
-				}
+				cart.refresh();
 			},
 			error: function(xhr, ajaxOptions, thrownError) {
 				alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
@@ -244,23 +292,10 @@ var voucher = {
 			type: 'post',
 			data: 'key=' + key,
 			dataType: 'json',
-			beforeSend: function() {
-				$('#cart > button').button('loading');
-			},
-			complete: function() {
-				$('#cart > button').button('reset');
-			},
 			success: function(json) {
-				// Need to set timeout otherwise it wont update the total
-				setTimeout(function () {
-					$('#cart > button').html('<span id="cart-total"><i class="fa fa-shopping-cart"></i> ' + json['total'] + '</span>');
-				}, 100);
+				cart.setTotal(json['total']);
 
-				if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
-					location = 'index.php?route=checkout/cart';
-				} else {
-					$('#cart > ul').load('index.php?route=common/cart/info ul li');
-				}
+				cart.refresh();
 			},
 			error: function(xhr, ajaxOptions, thrownError) {
 				alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
@@ -287,8 +322,13 @@ var wishlist = {
 					$('#content').parent().before('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
 				}
 
-				$('#wishlist-total span').html(json['total']);
-				$('#wishlist-total').attr('title', json['total']);
+				if (json['total']) {
+					var count = parseInt((String(json['total']).match(/\d+/) || [0])[0], 10);
+
+					$('.sh-wishlist-count').text(count);
+					$('#wishlist-total .sh-wishlist-count').toggleClass('hidden', !count);
+					$('#wishlist-total').attr('title', json['total']);
+				}
 
 				$('html, body').animate({ scrollTop: 0 }, 'slow');
 			},

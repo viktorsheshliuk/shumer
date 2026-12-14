@@ -48,6 +48,11 @@ class ControllerCommonHeader extends Controller {
 		}
 
 		$this->load->language('common/header');
+
+		// SVG cannot be uploaded through the image manager, so it lives in the theme
+		$svg = 'view/theme/default/image/shumer-logo.svg';
+
+		$data['header_logo'] = is_file(DIR_APPLICATION . $svg) ? $server . 'catalog/' . $svg : $data['logo'];
 		
 		
 		$host = isset($this->request->server['HTTPS']) && (($this->request->server['HTTPS'] == 'on') || ($this->request->server['HTTPS'] == '1')) ? HTTPS_SERVER : HTTP_SERVER;
@@ -65,10 +70,12 @@ class ControllerCommonHeader extends Controller {
 		if ($this->customer->isLogged()) {
 			$this->load->model('account/wishlist');
 
-			$data['text_wishlist'] = sprintf($this->language->get('text_wishlist'), $this->model_account_wishlist->getTotalWishlist());
+			$data['wishlist_total'] = (int)$this->model_account_wishlist->getTotalWishlist();
 		} else {
-			$data['text_wishlist'] = sprintf($this->language->get('text_wishlist'), (isset($this->session->data['wishlist']) ? count($this->session->data['wishlist']) : 0));
+			$data['wishlist_total'] = isset($this->session->data['wishlist']) ? count($this->session->data['wishlist']) : 0;
 		}
+
+		$data['text_wishlist'] = sprintf($this->language->get('text_wishlist'), $data['wishlist_total']);
 
 		$data['text_logged'] = sprintf($this->language->get('text_logged'), $this->url->link('account/account', '', true), $this->customer->getFirstName(), $this->url->link('account/logout', '', true));
 		
@@ -86,15 +93,8 @@ class ControllerCommonHeader extends Controller {
 		$data['checkout'] = $this->url->link('checkout/checkout', '', true);
 		$data['contact'] = $this->url->link('information/contact');
 		$data['telephone'] = $this->config->get('config_telephone');
+		$data['telephone_href'] = preg_replace('/[^0-9+]/', '', $data['telephone']);
 		
-		$data['language'] = $this->load->controller('common/language');
-		$data['currency'] = $this->load->controller('common/currency');
-		$data['currency'] = $this->load->controller('common/currency');
-		if ($this->config->get('configblog_blog_menu')) {
-			$data['blog_menu'] = $this->load->controller('blog/menu');
-		} else {
-			$data['blog_menu'] = '';
-		}
 		$data['search'] = $this->load->controller('common/search');
 		$data['cart'] = $this->load->controller('common/cart');
 		$data['menu'] = $this->load->controller('common/menu');

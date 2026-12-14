@@ -1,30 +1,26 @@
-{% if categories %}
-<div class="container">
-  <nav id="menu" class="navbar">
-    <div class="navbar-header"><span id="category" class="visible-xs">{{ text_category }}</span>
-      <button type="button" class="btn btn-navbar navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse"><i class="fa fa-bars"></i></button>
-    </div>
-    <div class="collapse navbar-collapse navbar-ex1-collapse">
-      <ul class="nav navbar-nav">
+<ul class="sh-menu">
+  {% if categories %}
+  <li class="dropdown sh-catalog">
+    <button type="button" class="sh-link dropdown-toggle{% if catalog_active %} active{% endif %}" data-toggle="dropdown"><i class="fa fa-th-large"></i> {{ text_catalog }} <i class="fa fa-angle-down"></i></button>
+    <div class="dropdown-menu">
+      <ul class="sh-categories">
         {% for category in categories %}
-        {% if category.children %}
-        <li class="dropdown"><a href="{{ category.href }}" class="dropdown-toggle" data-toggle="dropdown">{{ category.name }}</a>
-          <div class="dropdown-menu">
-            <div class="dropdown-inner"> {% for children in category.children|batch(category.children|length / category.column|round(1, 'ceil')) %}
-              <ul class="list-unstyled">
-                {% for child in children %}
-                <li><a href="{{ child.href }}">{{ child.name }}</a></li>
-                {% endfor %}
-              </ul>
-              {% endfor %}</div>
-            <a href="{{ category.href }}" class="see-all">{{ text_all }} {{ category.name }}</a> </div>
+        <li>
+          <a class="sh-category" href="{{ category.href }}">{{ category.name }}</a>
+          {% if category.children %}
+          <ul>
+            {% for child in category.children %}
+            <li><a href="{{ child.href }}">{{ child.name }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
         </li>
-        {% else %}
-        <li><a href="{{ category.href }}">{{ category.name }}</a></li>
-        {% endif %}
         {% endfor %}
       </ul>
     </div>
-  </nav>
-</div>
-{% endif %} 
+  </li>
+  {% endif %}
+  {% for link in links %}
+  <li><a class="sh-link{% if link.active %} active{% endif %}" href="{{ link.href }}">{{ link.name }}</a></li>
+  {% endfor %}
+</ul>

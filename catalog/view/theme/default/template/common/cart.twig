@@ -1,51 +1,65 @@
-<div id="cart" class="btn-group btn-block">
-  <button type="button" data-toggle="dropdown" data-loading-text="{{ text_loading }}" class="btn btn-inverse btn-block btn-lg dropdown-toggle"><i class="fa fa-shopping-cart"></i> <span id="cart-total">{{ text_items }}</span></button>
-  <ul class="dropdown-menu pull-right">
-    {% if products or vouchers %}
-    <li>
-      <table class="table table-striped">
+<div id="cart" class="sh-cart">
+  <button type="button" class="sh-icon sh-cart-toggle" aria-controls="sh-cart-panel" aria-expanded="false" title="{{ text_items }}"><i class="fa fa-shopping-cart"></i><span id="cart-total" class="sh-badge{% if not count %} hidden{% endif %}">{{ count }}</span></button>
+  <div class="sh-cart-overlay"></div>
+  <aside class="sh-cart-panel" id="sh-cart-panel" role="dialog" aria-modal="true" aria-labelledby="sh-cart-title">
+    <div class="sh-cart-head">
+      <span id="sh-cart-title">{{ text_title }}</span>
+      <button type="button" class="sh-cart-close" title="{{ text_close }}">&times;</button>
+    </div>
+    <div class="sh-cart-content">
+      {% if products or vouchers %}
+      <ul class="sh-cart-list">
         {% for product in products %}
-        <tr>
-          <td class="text-center">{% if product.thumb %} <a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail" /></a> {% endif %}</td>
-          <td class="text-left"><a href="{{ product.href }}">{{ product.name }}</a> {% if product.option %}
-            {% for option in product.option %} <br />
-            - <small>{{ option.name }} {{ option.value }}</small> {% endfor %}
+        <li class="sh-cart-item">
+          {% if product.thumb %}
+          <a class="sh-cart-thumb" href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" /></a>
+          {% endif %}
+          <div class="sh-cart-info">
+            <div class="sh-cart-row">
+              <a class="sh-cart-name" href="{{ product.href }}">{{ product.name }}</a>
+              <button type="button" class="sh-cart-remove" onclick="cart.remove('{{ product.cart_id }}');" title="{{ button_remove }}">&times;</button>
+            </div>
+            {% for option in product.option %}
+            <div class="sh-cart-option"><span>{{ option.name }}:</span> {{ option.value }}</div>
+            {% endfor %}
+            {% if product.recurring %}
+            <div class="sh-cart-option"><span>{{ text_recurring }}:</span> {{ product.recurring }}</div>
             {% endif %}
-            {% if product.recurring %} <br />
-            - <small>{{ text_recurring }} {{ product.recurring }}</small> {% endif %}</td>
-          <td class="text-right">x {{ product.quantity }}</td>
-          <td class="text-right">{{ product.total }}</td>
-          <td class="text-center"><button type="button" onclick="cart.remove('{{ product.cart_id }}');" title="{{ button_remove }}" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button></td>
-        </tr>
+            <div class="sh-cart-row sh-cart-bottom">
+              <div class="sh-cart-qty">
+                <button type="button" onclick="cart.update('{{ product.cart_id }}', {{ product.quantity - 1 }});" title="{{ text_minus }}"{% if product.quantity <= product.minimum %} disabled{% endif %}>&minus;</button>
+                <span>{{ product.quantity }}</span>
+                <button type="button" onclick="cart.update('{{ product.cart_id }}', {{ product.quantity + 1 }});" title="{{ text_plus }}">+</button>
+              </div>
+              {% if product.total %}<span class="sh-cart-price">{{ product.total }}</span>{% endif %}
+            </div>
+          </div>
+        </li>
         {% endfor %}
         {% for voucher in vouchers %}
-        <tr>
-          <td class="text-center"></td>
-          <td class="text-left">{{ voucher.description }}</td>
-          <td class="text-right">x&nbsp;1</td>
-          <td class="text-right">{{ voucher.amount }}</td>
-          <td class="text-center text-danger"><button type="button" onclick="voucher.remove('{{ voucher.key }}');" title="{{ button_remove }}" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button></td>
-        </tr>
+        <li class="sh-cart-item">
+          <div class="sh-cart-info">
+            <div class="sh-cart-row">
+              <span class="sh-cart-name">{{ voucher.description }}</span>
+              <button type="button" class="sh-cart-remove" onclick="voucher.remove('{{ voucher.key }}');" title="{{ button_remove }}">&times;</button>
+            </div>
+            <div class="sh-cart-row sh-cart-bottom">
+              <span></span>
+              <span class="sh-cart-price">{{ voucher.amount }}</span>
+            </div>
+          </div>
+        </li>
         {% endfor %}
-      </table>
-    </li>
-    <li>
-      <div>
-        <table class="table table-bordered">
-          {% for total in totals %}
-          <tr>
-            <td class="text-right"><strong>{{ total.title }}</strong></td>
-            <td class="text-right">{{ total.text }}</td>
-          </tr>
-          {% endfor %}
-        </table>
-        <p class="text-right"><a href="{{ cart }}"><strong><i class="fa fa-shopping-cart"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="{{ checkout }}"><strong><i class="fa fa-share"></i> {{ text_checkout }}</strong></a></p>
+      </ul>
+      <div class="sh-cart-foot">
+        {% if total %}
+        <div class="sh-cart-row"><span>{{ text_grand_total }}:</span> <span>{{ total }}</span></div>
+        {% endif %}
+        <a class="sh-cart-checkout" href="{{ checkout }}">{{ text_checkout }}</a>
       </div>
-    </li>
-    {% else %}
-    <li>
-      <p class="text-center">{{ text_empty }}</p>
-    </li>
-    {% endif %}
-  </ul>
+      {% else %}
+      <p class="sh-cart-empty">{{ text_empty }}</p>
+      {% endif %}
+    </div>
+  </aside>
 </div>

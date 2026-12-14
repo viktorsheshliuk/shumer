@@ -52,6 +52,8 @@ class Currency {
 			$string .= $symbol_right;
 		}
 
+		$string = str_replace(".00", "", $string); //удаление нолей после точки в цене товара
+
 		return $string;
 	}
 

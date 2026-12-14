@@ -1,0 +1,194 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-name">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control" />
+              {% if error_name %}
+              <div class="text-danger">{{ error_name }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-title">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="title" value="{{ title }}" placeholder="{{ entry_title }}" id="input-title" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="status" id="input-status" class="form-control">
+                <option value="1"{% if status %} selected="selected"{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not status %} selected="selected"{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-background"><span data-toggle="tooltip" title="{{ help_background }}">{{ entry_background }}</span></label>
+            <div class="col-sm-10">
+              <input type="text" name="background" value="{{ background }}" placeholder="#faece5" id="input-background" class="form-control" />
+              {% if error_background %}
+              <div class="text-danger">{{ error_background }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-width">{{ entry_width }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="width" value="{{ width }}" placeholder="{{ entry_width }}" id="input-width" class="form-control" />
+              {% if error_width %}
+              <div class="text-danger">{{ error_width }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-height">{{ entry_height }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="height" value="{{ height }}" placeholder="{{ entry_height }}" id="input-height" class="form-control" />
+              {% if error_height %}
+              <div class="text-danger">{{ error_height }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label"><span data-toggle="tooltip" title="{{ help_category }}">{{ entry_category }}</span></label>
+            <div class="col-sm-10">
+              <p>
+                <button type="button" class="btn btn-link" id="button-select-all">{{ text_select_all }}</button>
+                <button type="button" class="btn btn-link" id="button-unselect-all">{{ text_unselect_all }}</button>
+              </p>
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="category-wall">
+                  <thead>
+                    <tr>
+                      <td class="text-left">{{ column_category }}</td>
+                      <td class="text-center" style="width: 140px;">{{ column_icon }}</td>
+                      <td style="width: 260px;"></td>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for category in categories %}
+                    <tr>
+                      <td class="text-left" style="vertical-align: middle; padding-left: {{ 8 + category.level * 25 }}px;">
+                        <label style="font-weight: normal; margin: 0;">
+                          <input type="checkbox" name="category[]" value="{{ category.category_id }}"{% if category.checked %} checked="checked"{% endif %} />
+                          {{ category.name }}
+                        </label>
+                        {% if not category.status %}
+                        <span class="text-muted">({{ text_disabled_category }})</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-center icon-preview" style="vertical-align: middle; height: 70px;">
+                        {% if category.thumb %}
+                        <img src="{{ category.thumb }}" alt="" style="width: 72px; height: 54px; object-fit: contain;" />
+                        {% endif %}
+                      </td>
+                      <td class="text-right" style="vertical-align: middle;">
+                        <input type="hidden" name="icon[{{ category.category_id }}]" value="{{ category.icon }}" class="icon-path" />
+                        <button type="button" class="btn btn-default button-svg-upload"><i class="fa fa-upload"></i> {{ button_svg_upload }}</button>
+                        <button type="button" class="btn btn-danger button-svg-remove" title="{{ button_svg_remove }}"{% if not category.icon %} disabled="disabled"{% endif %}><i class="fa fa-trash-o"></i></button>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </form>
+        <input type="file" id="input-svg" accept=".svg,image/svg+xml" style="display: none;" />
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript"><!--
+$('#button-select-all, #button-unselect-all').on('click', function() {
+	$('#category-wall input[type=\'checkbox\']').prop('checked', this.id == 'button-select-all');
+});
+
+var svg_row = null;
+
+$('#category-wall').on('click', '.button-svg-upload', function() {
+	svg_row = $(this).closest('tr');
+
+	$('#input-svg').val('').trigger('click');
+});
+
+$('#category-wall').on('click', '.button-svg-remove', function() {
+	var row = $(this).closest('tr');
+
+	row.find('.icon-path').val('');
+	row.find('.icon-preview').empty();
+
+	$(this).prop('disabled', true);
+});
+
+$('#input-svg').on('change', function() {
+	if (!this.files.length || !svg_row) {
+		return;
+	}
+
+	var row = svg_row;
+	var button = row.find('.button-svg-upload');
+	var form_data = new FormData();
+
+	form_data.append('file', this.files[0]);
+
+	$.ajax({
+		url: 'index.php?route=extension/module/category_wall/upload&user_token={{ user_token }}',
+		type: 'post',
+		dataType: 'json',
+		data: form_data,
+		cache: false,
+		contentType: false,
+		processData: false,
+		beforeSend: function() {
+			button.prop('disabled', true);
+		},
+		complete: function() {
+			button.prop('disabled', false);
+		},
+		success: function(json) {
+			if (json['error']) {
+				alert(json['error']);
+
+				return;
+			}
+
+			row.find('.icon-path').val(json['path']);
+			row.find('.icon-preview').html($('<img alt="" style="width: 72px; height: 54px; object-fit: contain;" />').attr('src', json['url']));
+			row.find('.button-svg-remove').prop('disabled', false);
+			row.find('input[type=\'checkbox\']').prop('checked', true);
+		},
+		error: function(xhr, ajaxOptions, thrownError) {
+			alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+		}
+	});
+});
+//--></script></div>
+{{ footer }}

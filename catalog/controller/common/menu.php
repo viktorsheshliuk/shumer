@@ -41,6 +41,34 @@ class ControllerCommonMenu extends Controller {
 			}
 		}
 
+		$route = isset($this->request->get['route']) ? $this->request->get['route'] : 'common/home';
+		$information_id = isset($this->request->get['information_id']) ? (int)$this->request->get['information_id'] : 0;
+
+		$data['catalog_active'] = ($route == 'product/category');
+
+		// Information pages shown in the header: delivery, suppliers
+		$this->load->model('catalog/information');
+
+		$data['links'] = array();
+
+		foreach (array(6, 7) as $id) {
+			$information = $this->model_catalog_information->getInformation($id);
+
+			if ($information) {
+				$data['links'][] = array(
+					'name'   => $information['title'],
+					'href'   => $this->url->link('information/information', 'information_id=' . $id),
+					'active' => ($route == 'information/information' && $information_id == $id)
+				);
+			}
+		}
+
+		$data['links'][] = array(
+			'name'   => $this->language->get('text_contact'),
+			'href'   => $this->url->link('information/contact'),
+			'active' => ($route == 'information/contact')
+		);
+
 		return $this->load->view('common/menu', $data);
 	}
 }

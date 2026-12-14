@@ -1,0 +1,17 @@
+<div class="category-wall{% if background %} category-wall--filled{% endif %}"{% if background %} style="--category-wall-bg: {{ background }};"{% endif %}>
+  {% if title %}
+  <h2 class="category-wall__title">{{ title }}</h2>
+  {% endif %}
+  <ul class="category-wall__grid">
+    {% for category in categories %}
+    <li>
+      <a class="category-wall__card" href="{{ category.href }}">
+        <span class="category-wall__name">{{ category.name }}</span>
+        {% if category.image %}
+        <img class="category-wall__icon" src="{{ category.image }}" width="{{ width }}" height="{{ height }}" alt="" loading="lazy" />
+        {% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
