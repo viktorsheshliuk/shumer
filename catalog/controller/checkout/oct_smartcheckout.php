@@ -218,7 +218,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
         $this->load->model('tool/upload');
 
         if (!isset($oct_smart_checkout_data['status']) || $oct_smart_checkout_data['status'] != "on") {
-            $this->response->redirect($this->url->link('checkout/cart'));
+            $this->response->redirect($this->url->link('common/home'));
         }
 
         $this->load->language('octemplates/module/oct_smartcheckout');
@@ -595,36 +595,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
 
     public function empty_cart() {
         if (!$this->cart->hasProducts() && empty($this->session->data['vouchers'])) {
-            $this->load->language('checkout/cart');
-
-            $this->document->setTitle($this->language->get('heading_title'));
-
-            $data['breadcrumbs'] = [];
-
-            $data['breadcrumbs'][] = array(
-                'href' => $this->url->link('common/home'),
-                'text' => $this->language->get('text_home')
-            );
-
-            $data['breadcrumbs'][] = array(
-                'href' => $this->url->link('checkout/cart'),
-                'text' => $this->language->get('heading_title')
-            );
-
-            $data['text_error'] = $this->language->get('text_empty');
-
-            $data['continue'] = $this->url->link('common/home');
-
-            unset($this->session->data['success']);
-
-            $data['column_left']    = $this->load->controller('common/column_left');
-            $data['column_right']   = $this->load->controller('common/column_right');
-            $data['content_top']    = $this->load->controller('common/content_top');
-            $data['content_bottom'] = $this->load->controller('common/content_bottom');
-            $data['footer']         = $this->load->controller('common/footer');
-            $data['header']         = $this->load->controller('common/header');
-
-            $this->response->redirect($this->url->link('checkout/cart'));
+            $this->response->redirect($this->url->link('common/home'));
         } else {
             $this->response->redirect($this->url->link('checkout/oct_smartcheckout'));
         }
@@ -891,7 +862,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 $json['payment_code'] = $payment_code;
                 $json['payment_fields'] = $this->getPaymentFields(1);
             } else {
-                $json['redirect'] = $this->url->link('checkout/cart');
+                $json['redirect'] = $this->url->link('common/home');
                 $json['error'] = 'Error data change';
             }
 
@@ -986,11 +957,6 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
         $data['breadcrumbs'][] = [
             'text' => $this->language->get('text_home'),
             'href' => $this->url->link('common/home')
-        ];
-
-        $data['breadcrumbs'][] = [
-            'text' => $this->language->get('text_cart'),
-            'href' => $this->url->link('checkout/cart')
         ];
 
         $data['breadcrumbs'][] = [

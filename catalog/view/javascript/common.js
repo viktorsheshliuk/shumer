@@ -209,7 +209,7 @@ var cart = {
 	// Cart and checkout pages show the cart themselves, so they have to be reloaded
 	'refresh': function() {
 		if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
-			location = 'index.php?route=checkout/cart';
+			location = 'index.php?route=checkout/checkout';
 		} else {
 			cart.reload();
 		}
