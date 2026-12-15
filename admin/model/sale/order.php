@@ -121,6 +121,8 @@ class ModelSaleOrder extends Model {
 				'shipping_custom_field'   => json_decode($order_query->row['shipping_custom_field'], true),
 				'shipping_method'         => $order_query->row['shipping_method'],
 				'shipping_code'           => $order_query->row['shipping_code'],
+				'novaposhta_city_ref'     => isset($order_query->row['novaposhta_city_ref']) ? $order_query->row['novaposhta_city_ref'] : '',
+				'novaposhta_cn_ref'       => isset($order_query->row['novaposhta_cn_ref']) ? $order_query->row['novaposhta_cn_ref'] : '',
 				'comment'                 => $order_query->row['comment'],
 				'total'                   => $order_query->row['total'],
 				'reward'                  => $reward,

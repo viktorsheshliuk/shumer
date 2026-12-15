@@ -1,0 +1,262 @@
+<div class="panel panel-default" id="np-order-panel">
+  <div class="panel-heading">
+    <h3 class="panel-title"><i class="fa fa-truck"></i> ТТН Нової Пошти</h3>
+  </div>
+  <div class="panel-body">
+    {% if ttns %}
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead><tr><th>ТТН</th><th>Місто</th><th>Відділення / адреса</th><th>Дата</th><th style="width:90px"></th></tr></thead>
+        <tbody>
+          {% for ttn in ttns %}
+          <tr>
+            <td><a href="https://novaposhta.ua/tracking/?cargo_number={{ ttn.ttn }}" target="_blank" rel="noopener">{{ ttn.ttn }}</a></td>
+            <td>{{ ttn.city_name|e }}</td>
+            <td>{{ ttn.warehouse_name|e }}</td>
+            <td>{{ ttn.date_added }}</td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="npDeleteTtn({{ ttn.ttn_id }});"><i class="fa fa-trash"></i></button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <form id="np-ttn-form" class="form-horizontal">
+      <input type="hidden" name="order_id" value="{{ order_id }}" />
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Місто:</label>
+            <div class="col-sm-8" style="position:relative">
+              <input type="text" id="np-city-search" class="form-control" value="{{ city_name|e('html_attr') }}" placeholder="Пошук міста…" autocomplete="off" />
+              <input type="hidden" name="city_ref" id="np-city-ref" value="{{ city_ref }}" />
+              <input type="hidden" name="city_name" id="np-city-name" value="{{ city_name|e('html_attr') }}" />
+              <div id="np-city-results" class="list-group" style="position:absolute;z-index:1000;display:none;max-height:250px;overflow:auto"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Тип доставки:</label>
+            <div class="col-sm-8">
+              <select name="service_type" id="np-service-type" class="form-control">
+                <option value="WarehouseWarehouse" {% if service_type == 'WarehouseWarehouse' %}selected{% endif %}>Склад — Склад</option>
+                <option value="WarehouseDoors" {% if service_type == 'WarehouseDoors' %}selected{% endif %}>Склад — Адреса</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="np-row-warehouse">
+        <div class="col-sm-12">
+          <div class="form-group">
+            <label class="col-sm-2 control-label">Відділення:</label>
+            <div class="col-sm-10" style="position:relative">
+              <input type="text" id="np-wh-search" class="form-control" value="{{ warehouse_name|e('html_attr') }}" placeholder="Номер або адреса відділення / поштомату…" autocomplete="off" {% if not city_ref %}disabled{% endif %} />
+              <input type="hidden" name="warehouse_ref" id="np-wh-ref" value="{{ novaposhta_cn_ref }}" />
+              <input type="hidden" name="warehouse_name" id="np-wh-name" value="{{ warehouse_name|e('html_attr') }}" />
+              <div id="np-wh-results" class="list-group" style="position:absolute;z-index:1000;display:none;max-height:300px;overflow:auto;width:calc(100% - 30px)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" id="np-row-doors" style="display:none">
+        <div class="col-sm-12">
+          <div class="form-group">
+            <label class="col-sm-2 control-label">Адреса:</label>
+            <div class="col-sm-4"><input type="text" name="street" class="form-control" placeholder="Вулиця" /></div>
+            <div class="col-sm-2"><input type="text" name="house" class="form-control" placeholder="Будинок" /></div>
+            <div class="col-sm-2"><input type="text" name="flat" class="form-control" placeholder="Кв." /></div>
+            <div class="col-sm-2 text-muted small">Клієнт вказав: {{ shipping_address|e }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Одержувач:</label>
+            <div class="col-sm-8"><input type="text" name="recipient_name" value="{{ customer_name|e('html_attr') }}" class="form-control" /></div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Телефон:</label>
+            <div class="col-sm-8"><input type="text" name="recipient_phone" value="{{ customer_phone|e('html_attr') }}" class="form-control" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Платник:</label>
+            <div class="col-sm-8">
+              <select name="payer_type" class="form-control">
+                <option value="Recipient">Одержувач</option>
+                <option value="Sender">Відправник</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Вага (кг):</label>
+            <div class="col-sm-8"><input type="text" name="weight" value="1" class="form-control" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Оголошена вартість:</label>
+            <div class="col-sm-8"><input type="text" name="cost" value="{{ cost }}" class="form-control" /></div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Накладений платіж:</label>
+            <div class="col-sm-8"><input type="text" name="cash_on_delivery" value="{{ cash_on_delivery }}" class="form-control" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Кількість місць:</label>
+            <div class="col-sm-8"><input type="text" name="seats_amount" value="{{ seats_amount }}" class="form-control" /></div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label class="col-sm-4 control-label">Д × Ш × В (см):</label>
+            <div class="col-sm-8 form-inline">
+              <input type="text" name="length" class="form-control" style="width:30%" placeholder="26" />
+              <input type="text" name="width" class="form-control" style="width:30%" placeholder="20" />
+              <input type="text" name="height" class="form-control" style="width:30%" placeholder="15" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Опис вантажу:</label>
+        <div class="col-sm-10"><textarea name="description" class="form-control" rows="2">Книги</textarea></div>
+      </div>
+
+      <div class="form-group">
+        <div class="col-sm-10 col-sm-offset-2">
+          <button type="button" id="np-create-ttn" class="btn btn-primary"><i class="fa fa-truck"></i> Створити ТТН</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  var token = '{{ user_token }}', base = 'index.php?route=extension/module/novaposhta_order/';
+
+  // Елементи списків будуємо через DOM, значення зберігаємо в .data() — лапки та спецсимволи в назвах не ламають розмітку
+  function makeItem(cls, text, data) {
+    return $('<a href="#" class="list-group-item"></a>').addClass(cls).text(text).data(data);
+  }
+
+  function toggleService() {
+    var doors = $('#np-service-type').val() === 'WarehouseDoors';
+    $('#np-row-doors').toggle(doors);
+    $('#np-row-warehouse').toggle(!doors);
+  }
+  $('#np-service-type').on('change', toggleService);
+  toggleService();
+
+  // --- Місто ---
+  var cityTimer;
+  $('#np-city-search').on('input', function () {
+    var q = $.trim($(this).val());
+    clearTimeout(cityTimer);
+    if (q.length < 2) { $('#np-city-results').hide(); return; }
+    cityTimer = setTimeout(function () {
+      $.getJSON(base + 'searchCities&user_token=' + token + '&search=' + encodeURIComponent(q), function (list) {
+        var $res = $('#np-city-results').empty();
+        $.each(list, function (i, c) {
+          $res.append(makeItem('np-city-item', c.name, {ref: c.ref, name: c.name, city: c.city}));
+        });
+        if (!list.length) { $res.append($('<div class="list-group-item"></div>').text('Нічого не знайдено')); }
+        $res.show();
+      });
+    }, 250);
+  });
+
+  $(document).on('click', '.np-city-item', function (e) {
+    e.preventDefault();
+    $('#np-city-search').val($(this).data('name'));
+    $('#np-city-name').val($(this).data('city'));
+    $('#np-city-ref').val($(this).data('ref'));
+    $('#np-city-results').hide();
+    $('#np-wh-search').prop('disabled', false).val('').focus();
+    $('#np-wh-ref').val(''); $('#np-wh-name').val('');
+  });
+
+  // --- Відділення ---
+  function loadWarehouses(q) {
+    var cityRef = $('#np-city-ref').val();
+    if (!cityRef) { return; }
+    $.getJSON(base + 'searchWarehouses&user_token=' + token + '&city_ref=' + encodeURIComponent(cityRef) + '&search=' + encodeURIComponent(q), function (list) {
+      var $res = $('#np-wh-results').empty();
+      $.each(list, function (i, w) {
+        $res.append(makeItem('np-wh-item', w.name, {ref: w.ref, name: w.name}));
+      });
+      if (!list.length) { $res.append($('<div class="list-group-item"></div>').text('Нічого не знайдено')); }
+      $res.show();
+    });
+  }
+  var whTimer;
+  $('#np-wh-search').on('input focus', function () {
+    var q = $.trim($(this).val());
+    clearTimeout(whTimer);
+    whTimer = setTimeout(function () { loadWarehouses(q); }, 250);
+  });
+  $(document).on('click', '.np-wh-item', function (e) {
+    e.preventDefault();
+    $('#np-wh-search').val($(this).data('name'));
+    $('#np-wh-ref').val($(this).data('ref'));
+    $('#np-wh-name').val($(this).data('name'));
+    $('#np-wh-results').hide();
+  });
+  $(document).on('click', function (e) {
+    if (!$(e.target).closest('#np-city-results, #np-city-search').length) { $('#np-city-results').hide(); }
+    if (!$(e.target).closest('#np-wh-results, #np-wh-search').length) { $('#np-wh-results').hide(); }
+  });
+
+  // --- Створення / видалення ---
+  $('#np-create-ttn').on('click', function () {
+    var btn = $(this);
+    if (!$('#np-city-ref').val()) { alert('Оберіть місто зі списку'); return; }
+    if ($('#np-service-type').val() === 'WarehouseWarehouse' && !$('#np-wh-ref').val()) { alert('Оберіть відділення зі списку'); return; }
+    btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Створення…');
+    $.ajax({
+      url: base + 'createTtn&user_token=' + token, type: 'POST', dataType: 'json', data: $('#np-ttn-form').serialize(),
+      success: function (json) {
+        if (json.success) { alert(json.success); location.reload(); }
+        else { alert(json.error || 'Невідома помилка'); }
+      },
+      error: function (xhr) { alert('HTTP ' + xhr.status); },
+      complete: function () { btn.prop('disabled', false).html('<i class="fa fa-truck"></i> Створити ТТН'); }
+    });
+  });
+
+  window.npDeleteTtn = function (id) {
+    if (!confirm('Видалити цю ТТН (в Новій Пошті та в магазині)?')) { return; }
+    $.ajax({
+      url: base + 'deleteTtn&user_token=' + token, type: 'POST', dataType: 'json', data: {ttn_id: id},
+      success: function (json) { if (json.success) { location.reload(); } else { alert(json.error || 'Помилка'); } }
+    });
+  };
+})();
+</script>

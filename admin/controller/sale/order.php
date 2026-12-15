@@ -1268,6 +1268,13 @@ class ControllerSaleOrder extends Controller {
 				$data['api_token'] = '';
 			}
 
+			// Блок ТТН «Нової Пошти» — тільки для замовлень з доставкою НП
+			$data['novaposhta_order'] = '';
+
+			if (in_array($order_info['shipping_code'], array('novaposhta.department', 'novaposhta.parcelbox', 'novaposhta.courier')) && $this->user->hasPermission('access', 'extension/module/novaposhta_order')) {
+				$data['novaposhta_order'] = $this->load->controller('extension/module/novaposhta_order');
+			}
+
 			$data['header'] = $this->load->controller('common/header');
 			$data['column_left'] = $this->load->controller('common/column_left');
 			$data['footer'] = $this->load->controller('common/footer');

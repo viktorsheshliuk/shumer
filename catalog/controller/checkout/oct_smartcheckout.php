@@ -126,6 +126,9 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
     public function index() {
         $data = [];
 
+        // Нова Пошта: нова загрузка сторінки — починаємо без запам'ятованого типу доставки
+        unset($this->session->data['np_last_type']);
+
         $oct_smart_checkout_data         = $this->config->get('oct_smart_checkout_data');
         $data['oct_smart_checkout_data'] = $oct_smart_checkout_data;
 
@@ -694,6 +697,19 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 'city'       => 'text',
                 'postcode'   => 'text',
             ];
+
+            // Нова Пошта: при зміні типу доставки (відділення / поштомат / кур'єр / інший спосіб)
+            // раніше вибране відділення та адреса вже не підходять — очищаємо їх. Місто лишаємо.
+            $np_code_now = isset($this->request->post['shipping_method']) ? (string)$this->request->post['shipping_method'] : '';
+            $np_type_now = $this->isNovaposhtaCode($np_code_now) ? substr($np_code_now, strlen('novaposhta.')) : '';
+
+            if (isset($this->session->data['np_last_type']) && $this->session->data['np_last_type'] !== $np_type_now) {
+                unset($this->session->data['oct_form_data']['address_1'], $this->session->data['oct_form_data']['novaposhta_cn_ref']);
+                $this->request->post['address_1'] = '';
+                $this->request->post['novaposhta_cn_ref'] = '';
+            }
+
+            $this->session->data['np_last_type'] = $np_type_now;
 
             // Нова Пошта: ref міста та відділення (UUID) — зберігаємо, щоб вибір не губився при перерисовці блоків
             foreach (array('novaposhta_city_ref', 'novaposhta_cn_ref') as $np_field) {
@@ -3103,6 +3119,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
             $this->session->data['order_id'] = $this->model_checkout_order->addOrder($order_data);
 
             unset($this->session->data['oct_form_data']);
+            unset($this->session->data['np_last_type']);
             unset($this->session->data['checkout_form_data']);
             unset($this->session->data['checkout_form_validated']);
             unset($this->session->data['validated_phone']);

@@ -1,0 +1,366 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-novaposhta" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-novaposhta" class="form-horizontal">
+          <ul class="nav nav-tabs">
+            <li class="active"><a href="#tab-general" data-toggle="tab">{{ tab_general }}</a></li>
+            <li><a href="#tab-methods" data-toggle="tab">{{ tab_methods }}</a></li>
+            <li><a href="#tab-sender" data-toggle="tab">{{ tab_sender }}</a></li>
+            <li><a href="#tab-directories" data-toggle="tab">{{ tab_directories }}</a></li>
+            <li><a href="#tab-cron" data-toggle="tab">{{ tab_cron }}</a></li>
+          </ul>
+          <div class="tab-content">
+
+            <div class="tab-pane active" id="tab-general">
+              <div class="form-group required">
+                <label class="col-sm-2 control-label" for="input-api-key">{{ entry_api_key }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="shipping_novaposhta_api_key" value="{{ shipping_novaposhta_api_key|e('html_attr') }}" id="input-api-key" class="form-control" autocomplete="off" />
+                  {% if error_api_key %}<div class="text-danger">{{ error_api_key }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+                <div class="col-sm-10">
+                  <select name="shipping_novaposhta_status" id="input-status" class="form-control">
+                    <option value="1" {% if shipping_novaposhta_status %}selected{% endif %}>{{ text_enabled }}</option>
+                    <option value="0" {% if not shipping_novaposhta_status %}selected{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label" for="input-sort-order">{{ entry_sort_order }}</label>
+                <div class="col-sm-10">
+                  <input type="text" name="shipping_novaposhta_sort_order" value="{{ shipping_novaposhta_sort_order }}" id="input-sort-order" class="form-control" />
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-methods">
+              <ul class="nav nav-pills" style="margin-bottom:15px">
+                {% for method in methods %}
+                <li {% if loop.first %}class="active"{% endif %}><a href="#method-{{ method }}" data-toggle="tab">{{ attribute(_context, 'text_method_' ~ method) }}</a></li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content">
+                {% for method in methods %}
+                {% set p = 'shipping_novaposhta_' ~ method ~ '_' %}
+                <div class="tab-pane {% if loop.first %}active{% endif %}" id="method-{{ method }}">
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_status }}</label>
+                    <div class="col-sm-10">
+                      <select name="{{ p }}status" class="form-control">
+                        <option value="1" {% if attribute(_context, p ~ 'status') %}selected{% endif %}>{{ text_enabled }}</option>
+                        <option value="0" {% if not attribute(_context, p ~ 'status') %}selected{% endif %}>{{ text_disabled }}</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_title }}</label>
+                    <div class="col-sm-10">
+                      {% set titles = attribute(_context, p ~ 'title') %}
+                      {% for language in languages %}
+                      <div class="input-group"><span class="input-group-addon"><img src="language/{{ language.code }}/{{ language.code }}.png" title="{{ language.name }}" /></span>
+                        <input type="text" name="{{ p }}title[{{ language.language_id }}]" value="{{ (titles[language.language_id] ?? '')|e('html_attr') }}" class="form-control" />
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_cost }}</label>
+                    <div class="col-sm-10"><input type="text" name="{{ p }}cost" value="{{ attribute(_context, p ~ 'cost') }}" class="form-control" /></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_free_sum }}</label>
+                    <div class="col-sm-10"><input type="text" name="{{ p }}free_sum" value="{{ attribute(_context, p ~ 'free_sum') }}" class="form-control" /><div class="help-block">{{ help_free_sum }}</div></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_min_sum }}</label>
+                    <div class="col-sm-10"><input type="text" name="{{ p }}min_sum" value="{{ attribute(_context, p ~ 'min_sum') }}" class="form-control" /></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_max_sum }}</label>
+                    <div class="col-sm-10"><input type="text" name="{{ p }}max_sum" value="{{ attribute(_context, p ~ 'max_sum') }}" class="form-control" /></div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_tax_class }}</label>
+                    <div class="col-sm-10">
+                      <select name="{{ p }}tax_class_id" class="form-control">
+                        <option value="0">{{ text_none }}</option>
+                        {% for tax_class in tax_classes %}
+                        <option value="{{ tax_class.tax_class_id }}" {% if tax_class.tax_class_id == attribute(_context, p ~ 'tax_class_id') %}selected{% endif %}>{{ tax_class.title }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="col-sm-2 control-label">{{ entry_geo_zone }}</label>
+                    <div class="col-sm-10">
+                      <select name="{{ p }}geo_zone_id" class="form-control">
+                        <option value="0">{{ text_all_zones }}</option>
+                        {% for geo_zone in geo_zones %}
+                        <option value="{{ geo_zone.geo_zone_id }}" {% if geo_zone.geo_zone_id == attribute(_context, p ~ 'geo_zone_id') %}selected{% endif %}>{{ geo_zone.name }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-sender">
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_sender_name }}</label>
+                <div class="col-sm-10"><input type="text" name="shipping_novaposhta_sender_name" value="{{ shipping_novaposhta_sender_name|e('html_attr') }}" class="form-control" /></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_sender_phone }}</label>
+                <div class="col-sm-10"><input type="text" name="shipping_novaposhta_sender_phone" value="{{ shipping_novaposhta_sender_phone|e('html_attr') }}" class="form-control" placeholder="380XXXXXXXXX" /></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_sender_city }}</label>
+                <div class="col-sm-10">
+                  <input type="text" id="sender-city" value="{{ shipping_novaposhta_sender_city_name|e('html_attr') }}" class="form-control" autocomplete="off" />
+                  <input type="hidden" name="shipping_novaposhta_sender_city_name" id="sender-city-name" value="{{ shipping_novaposhta_sender_city_name|e('html_attr') }}" />
+                  <input type="hidden" name="shipping_novaposhta_sender_city_ref" id="sender-city-ref" value="{{ shipping_novaposhta_sender_city_ref }}" />
+                  <div class="help-block">{{ help_sender_city }}</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_sender_warehouse }}</label>
+                <div class="col-sm-10">
+                  <select name="shipping_novaposhta_sender_warehouse_ref" id="sender-warehouse" class="form-control">
+                    {% if shipping_novaposhta_sender_warehouse_ref %}
+                    <option value="{{ shipping_novaposhta_sender_warehouse_ref }}" selected>{{ shipping_novaposhta_sender_warehouse_name|e }}</option>
+                    {% endif %}
+                  </select>
+                  <input type="hidden" name="shipping_novaposhta_sender_warehouse_name" id="sender-warehouse-name" value="{{ shipping_novaposhta_sender_warehouse_name|e('html_attr') }}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_counterparty_ref }}</label>
+                <div class="col-sm-10"><input type="text" name="shipping_novaposhta_sender_counterparty_ref" value="{{ shipping_novaposhta_sender_counterparty_ref|e('html_attr') }}" class="form-control" /><div class="help-block">{{ help_counterparty_ref }}</div></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_contact_ref }}</label>
+                <div class="col-sm-10"><input type="text" name="shipping_novaposhta_sender_contact_ref" value="{{ shipping_novaposhta_sender_contact_ref|e('html_attr') }}" class="form-control" /><div class="help-block">{{ help_contact_ref }}</div></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_nalogka_code }}</label>
+                <div class="col-sm-10">
+                  <select name="shipping_novaposhta_payment_nalogka_code" class="form-control">
+                    <option value="">{{ text_none }}</option>
+                    {% for code, title in payment_methods %}
+                    <option value="{{ code }}" {% if code == shipping_novaposhta_payment_nalogka_code %}selected{% endif %}>{{ title }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="help-block">{{ help_nalogka_code }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane" id="tab-directories">
+              <table class="table table-bordered">
+                <thead><tr><td>Довідник</td><td class="text-right">{{ text_total }}</td><td></td></tr></thead>
+                <tbody>
+                  {% for key, label in {'Regions': text_regions, 'Cities': text_cities, 'Departments': text_departments} %}
+                  <tr>
+                    <td>{{ label }}</td>
+                    <td class="text-right" id="np-total-{{ key }}">{{ attribute(_context, key|lower ~ '_total') }}</td>
+                    <td class="text-right"><button type="button" class="btn btn-warning np-update" data-type="{{ key }}"><i class="fa fa-refresh"></i> {{ button_update }}</button> <span class="np-result" id="np-result-{{ key }}"></span></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tab-pane" id="tab-cron">
+              <div class="alert alert-info">{{ help_cron }}</div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_cron_key }}</label>
+                <div class="col-sm-10"><input type="text" name="shipping_novaposhta_cron_key" value="{{ shipping_novaposhta_cron_key|e('html_attr') }}" class="form-control" /></div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">URL</label>
+                <div class="col-sm-10">
+                  {% for key, url in cron_urls %}
+                  <div class="input-group" style="margin-bottom:5px"><span class="input-group-addon" style="min-width:110px">{{ attribute(_context, 'text_cron_' ~ key) }}</span><input type="text" readonly value="{{ url|e('html_attr') }}" class="form-control" onclick="this.select()" /></div>
+                  {% endfor %}
+                  <div class="help-block">Після зміни ключа збережіть налаштування — URL оновляться.</div>
+                </div>
+              </div>
+              <hr />
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_tracking }}</label>
+                <div class="col-sm-10">
+                  <select name="shipping_novaposhta_tracking_enabled" class="form-control">
+                    <option value="1" {% if shipping_novaposhta_tracking_enabled %}selected{% endif %}>{{ text_enabled }}</option>
+                    <option value="0" {% if not shipping_novaposhta_tracking_enabled %}selected{% endif %}>{{ text_disabled }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_tracking_statuses }}</label>
+                <div class="col-sm-10">
+                  <div class="well well-sm" style="height:150px;overflow:auto">
+                    {% for order_status in order_statuses %}
+                    <div class="checkbox"><label><input type="checkbox" name="shipping_novaposhta_tracking_statuses[]" value="{{ order_status.order_status_id }}" {% if order_status.order_status_id in shipping_novaposhta_tracking_statuses %}checked{% endif %} /> {{ order_status.name }}</label></div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ entry_status_map }}</label>
+                <div class="col-sm-10">
+                  <div class="help-block">{{ help_status_map }}</div>
+                  <table class="table table-bordered" id="np-status-map">
+                    <thead><tr><td>Статуси Нової Пошти</td><td style="width:240px">Статус замовлення</td><td style="width:50px"></td></tr></thead>
+                    <tbody>
+                      {% for row in shipping_novaposhta_status_map %}
+                      <tr>
+                        <td><select name="shipping_novaposhta_status_map[{{ loop.index0 }}][statuses][]" multiple size="5" class="form-control">
+                          {% for code, name in novaposhta_statuses %}<option value="{{ code }}" {% if code in row.statuses %}selected{% endif %}>{{ code }} — {{ name|slice(0, 90) }}</option>{% endfor %}
+                        </select></td>
+                        <td><select name="shipping_novaposhta_status_map[{{ loop.index0 }}][order_status_id]" class="form-control">
+                          {% for order_status in order_statuses %}<option value="{{ order_status.order_status_id }}" {% if order_status.order_status_id == row.order_status_id %}selected{% endif %}>{{ order_status.name }}</option>{% endfor %}
+                        </select></td>
+                        <td><button type="button" class="btn btn-danger np-row-remove"><i class="fa fa-minus-circle"></i></button></td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                    <tfoot><tr><td colspan="3"><button type="button" class="btn btn-primary" id="np-row-add"><i class="fa fa-plus-circle"></i> {{ button_add_row }}</button></td></tr></tfoot>
+                  </table>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="col-sm-offset-2 col-sm-10">
+                  <button type="button" class="btn btn-info" id="np-run-tracking"><i class="fa fa-truck"></i> {{ button_run_tracking }}</button>
+                  <pre id="np-tracking-result" style="display:none;margin-top:10px"></pre>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="text/template" id="np-row-template">
+  <tr>
+    <td><select name="shipping_novaposhta_status_map[__I__][statuses][]" multiple size="5" class="form-control">
+      {% for code, name in novaposhta_statuses %}<option value="{{ code }}">{{ code }} — {{ name|slice(0, 90)|e('js') }}</option>{% endfor %}
+    </select></td>
+    <td><select name="shipping_novaposhta_status_map[__I__][order_status_id]" class="form-control">
+      {% for order_status in order_statuses %}<option value="{{ order_status.order_status_id }}">{{ order_status.name|e('js') }}</option>{% endfor %}
+    </select></td>
+    <td><button type="button" class="btn btn-danger np-row-remove"><i class="fa fa-minus-circle"></i></button></td>
+  </tr>
+</script>
+
+<script type="text/javascript"><!--
+var npToken = '{{ user_token }}';
+
+// --- Оновлення довідників ---
+$('.np-update').on('click', function () {
+  var btn = $(this), type = btn.data('type'), res = $('#np-result-' + type);
+  btn.prop('disabled', true);
+  res.removeClass('text-danger text-success').text('{{ text_updating }}');
+  $.ajax({
+    url: 'index.php?route=extension/shipping/novaposhta/update' + type + '&user_token=' + npToken,
+    dataType: 'json', timeout: 0,
+    success: function (json) {
+      if (json.error) { res.addClass('text-danger').text(json.error); return; }
+      $('#np-total-' + type).text(json.new_total);
+      res.addClass('text-success').text('{{ text_updated }}'.replace('%s', json.old_total).replace('%s', json.new_total));
+    },
+    error: function (xhr) { res.addClass('text-danger').text('HTTP ' + xhr.status + ' ' + (xhr.statusText || '')); },
+    complete: function () { btn.prop('disabled', false); }
+  });
+});
+
+// --- Ручний трекінг ---
+$('#np-run-tracking').on('click', function () {
+  var btn = $(this).prop('disabled', true), out = $('#np-tracking-result').show().text('...');
+  $.ajax({
+    url: 'index.php?route=extension/shipping/novaposhta/runTracking&user_token=' + npToken,
+    dataType: 'json',
+    success: function (json) {
+      out.text('Оброблено: ' + json.processed + ', оновлено: ' + json.updated + ', пропущено: ' + json.skipped + (json.errors && json.errors.length ? '\nПомилки: ' + json.errors.join('; ') : ''));
+    },
+    error: function (xhr) { out.text('HTTP ' + xhr.status); },
+    complete: function () { btn.prop('disabled', false); }
+  });
+});
+
+// --- Правила відповідності статусів ---
+var npRowIndex = $('#np-status-map tbody tr').length + 100;
+$('#np-row-add').on('click', function () {
+  $('#np-status-map tbody').append($('#np-row-template').html().replace(/__I__/g, npRowIndex++));
+});
+$(document).on('click', '.np-row-remove', function () { $(this).closest('tr').remove(); });
+
+// --- Відправник: пошук міста та відділень ---
+function npLoadWarehouses(cityRef, selected) {
+  $('#sender-warehouse').empty();
+  if (!cityRef) { return; }
+  $.getJSON('index.php?route=extension/shipping/novaposhta/getSenderWarehouses&user_token=' + npToken + '&city_ref=' + encodeURIComponent(cityRef), function (list) {
+    $.each(list, function (i, w) {
+      $('#sender-warehouse').append($('<option>').val(w.ref).text(w.name).prop('selected', w.ref == selected));
+    });
+    $('#sender-warehouse').trigger('change');
+  });
+}
+$('#sender-warehouse').on('change', function () { $('#sender-warehouse-name').val($(this).find('option:selected').text()); });
+
+var npTimer;
+$('#sender-city').on('input', function () {
+  var input = $(this), q = $.trim(input.val());
+  clearTimeout(npTimer);
+  $('#sender-city-ref').val('');
+  input.next('.np-city-list').remove();
+  if (q.length < 2) { return; }
+  npTimer = setTimeout(function () {
+    $.getJSON('index.php?route=extension/shipping/novaposhta/searchSenderCities&user_token=' + npToken + '&search=' + encodeURIComponent(q), function (list) {
+      $('.np-city-list').remove();
+      var ul = $('<ul class="dropdown-menu np-city-list" style="display:block;max-height:250px;overflow:auto"></ul>');
+      $.each(list, function (i, c) {
+        $('<li><a href="#"></a></li>').find('a').text(c.name).on('click', function (e) {
+          e.preventDefault();
+          input.val(c.name); $('#sender-city-name').val(c.name); $('#sender-city-ref').val(c.ref);
+          ul.remove(); npLoadWarehouses(c.ref);
+        }).end().appendTo(ul);
+      });
+      input.after(ul);
+    });
+  }, 300);
+});
+$(document).on('click', function (e) { if (!$(e.target).closest('#sender-city, .np-city-list').length) { $('.np-city-list').remove(); } });
+//--></script>
+{{ footer }}
