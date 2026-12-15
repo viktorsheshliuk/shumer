@@ -23,7 +23,9 @@ class ModelExtensionShippingPickup extends Model {
 				'title'        => $this->language->get('text_description'),
 				'cost'         => 0.00,
 				'tax_class_id' => 0,
-				'text'         => $this->currency->format(0.00, $this->session->data['currency'])
+				'text'         => $this->currency->format(0.00, $this->session->data['currency']),
+				'address'      => htmlspecialchars((string)$this->config->get('shipping_pickup_address'), ENT_QUOTES, 'UTF-8'),
+				'schedule'     => nl2br(htmlspecialchars((string)$this->config->get('shipping_pickup_schedule'), ENT_QUOTES, 'UTF-8'))
 			);
 
 			$method_data = array(

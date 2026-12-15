@@ -66,6 +66,14 @@ class ControllerExtensionShippingPickup extends Controller {
 			$data['shipping_pickup_sort_order'] = $this->config->get('shipping_pickup_sort_order');
 		}
 
+		foreach (array('address', 'schedule') as $field) {
+			if (isset($this->request->post['shipping_pickup_' . $field])) {
+				$data['shipping_pickup_' . $field] = $this->request->post['shipping_pickup_' . $field];
+			} else {
+				$data['shipping_pickup_' . $field] = $this->config->get('shipping_pickup_' . $field);
+			}
+		}
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');

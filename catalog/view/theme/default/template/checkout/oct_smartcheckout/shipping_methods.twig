@@ -30,6 +30,12 @@
     								{{ quote.title }}{% if cost_in_shipping_block %} - {{ quote.text }}{% endif %}
     							</label>
     						</div>
+    						{% if quote.address or quote.schedule %}
+    							<div class="fsz-12 ps-4 ms-2 mb-2" style="color:#777;">
+    								{% if quote.address %}<div>📍 {{ quote.address }}</div>{% endif %}
+    								{% if quote.schedule %}<div>🕒 {{ quote.schedule }}</div>{% endif %}
+    							</div>
+    						{% endif %}
     					{% endfor %}
     				{% else %}
     					<div class="alert alert-danger fsz-14">{{ shipping_method.error }}</div>

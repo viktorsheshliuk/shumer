@@ -17,6 +17,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
         parent::__construct($registry);
 
         $this->injectNovaposhtaFields();
+        $this->applyKyivCourier();
     }
 
     /**
@@ -118,6 +119,83 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
             if (!$found) {
                 $json['error']['address_1'] = $this->language->get($postomat ? 'error_novaposhta_parcelbox' : 'error_novaposhta_department');
             }
+        }
+
+        return $json;
+    }
+
+    /**
+     * Кур'єр по Києву (flat.flat): покупець вводить лише адресу, місто й регіон (Київ) підставляються автоматично.
+     * Для методу задається набір полів доставки з єдиним полем address_1, якщо він не налаштований в адмінці.
+     */
+    private function applyKyivCourier() {
+        if (!$this->config->get('shipping_flat_status')) {
+            return;
+        }
+
+        $settings = $this->config->get('oct_smart_checkout_data');
+
+        if (is_array($settings)) {
+            $language_ids = array();
+
+            $this->load->model('localisation/language');
+
+            foreach ($this->model_localisation_language->getLanguages() as $language) {
+                $language_ids[$language['language_id']] = array('name' => '', 'placeholder' => '', 'error_text' => '');
+            }
+
+            // 'flat' — для залогінених клієнтів (код групи методу береться до крапки)
+            foreach (array('flat', 'flat-flat') as $key) {
+                if (!isset($settings['delivery']['fields'][$key])) {
+                    $settings['delivery']['fields'][$key] = array(
+                        'address_1' => array(
+                            'required'        => '1',
+                            'display'         => 'all',
+                            'sort_order'      => '0',
+                            'status'          => 'on',
+                            'custom_field'    => '0',
+                            'custom_field_id' => '',
+                            'type'            => 'text',
+                            'localization'    => $language_ids,
+                            'merge_field'     => ''
+                        )
+                    );
+                }
+            }
+
+            $this->config->set('oct_smart_checkout_data', $settings);
+        }
+
+        if (isset($this->request->post['shipping_method']) && (string)$this->request->post['shipping_method'] === 'flat.flat') {
+            $country_id = (int)$this->config->get('config_country_id');
+
+            $zone = $this->db->query("SELECT zone_id FROM " . DB_PREFIX . "zone WHERE country_id = '" . $country_id . "' AND name = 'Київ' LIMIT 1");
+
+            $this->request->post['country_id'] = $country_id;
+            $this->request->post['zone_id'] = $zone->num_rows ? (int)$zone->row['zone_id'] : 0;
+            $this->request->post['city'] = 'Київ';
+        }
+    }
+
+    /**
+     * Кур'єр по Києву: якщо клієнт обрав збережену адресу, її місто має бути Київ
+     */
+    private function validateKyivCourier() {
+        $json = array();
+
+        if (!isset($this->request->post['shipping_method']) || (string)$this->request->post['shipping_method'] !== 'flat.flat'
+            || !$this->customer->isLogged() || empty($this->request->post['address_id']) || !empty($this->request->post['new_address'])) {
+            return $json;
+        }
+
+        $this->load->model('account/address');
+
+        $address = $this->model_account_address->getAddress((int)$this->request->post['address_id']);
+        $city = $address ? mb_strtolower(trim(preg_replace('/^(м\.|місто)\s*/iu', '', trim((string)$address['city']))), 'UTF-8') : '';
+
+        if (!in_array($city, array('київ', 'киев', 'kyiv', 'kiev'), true)) {
+            $this->load->language('extension/shipping/flat');
+            $json['error']['shipping_warning'] = $this->language->get('error_city');
         }
 
         return $json;
@@ -666,6 +744,12 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
 
         if (isset($np_json['error'])) {
             $json['error'] = isset($json['error']) ? array_merge($json['error'], $np_json['error']) : $np_json['error'];
+        }
+
+        $kyiv_json = $this->validateKyivCourier();
+
+        if (isset($kyiv_json['error'])) {
+            $json['error'] = isset($json['error']) ? array_merge($json['error'], $kyiv_json['error']) : $kyiv_json['error'];
         }
 
         if (!isset($json['error'])) {

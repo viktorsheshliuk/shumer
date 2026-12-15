@@ -366,3 +366,15 @@
 #checkout-checkout .form-control::placeholder{font-size:16px}
 #checkout-checkout .button{font-size:14px}
 #checkout-checkout .button-small{font-size:12px}
+
+/* Подсветка полей с ошибками валидации */
+.oct-checkout .form-control.error_style,
+.oct-checkout .form-select.error_style,
+.oct-checkout select.error_style,
+.oct-checkout textarea.error_style,
+.oct-checkout .iti input.error_style{border-color:#dc3545!important;box-shadow:0 0 0 .2rem rgba(220,53,69,.2)!important}
+.oct-checkout .form-control.error_style:focus,
+.oct-checkout .form-select.error_style:focus,
+.oct-checkout .iti input.error_style:focus{border-color:#dc3545!important;box-shadow:0 0 0 .2rem rgba(220,53,69,.3)!important}
+.oct-checkout .form-check-input.error_style{border-color:#dc3545!important;box-shadow:0 0 0 .2rem rgba(220,53,69,.25)!important}
+.oct-checkout .form-check-input.error_style + .form-check-label{color:#dc3545}

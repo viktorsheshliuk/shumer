@@ -10,6 +10,8 @@ $_['text_edit']        = 'Редагування';
 
 // Entry
 $_['entry_geo_zone']   = 'Географічна зона';
+$_['entry_address']    = 'Адреса пункту самовивозу';
+$_['entry_schedule']   = 'Графік роботи';
 $_['entry_status']     = 'Статус';
 $_['entry_sort_order'] = 'Порядок сортування';
 

@@ -23,7 +23,8 @@ class ModelExtensionShippingFlat extends Model {
 				'title'        => $this->language->get('text_description'),
 				'cost'         => $this->config->get('shipping_flat_cost'),
 				'tax_class_id' => $this->config->get('shipping_flat_tax_class_id'),
-				'text'         => $this->currency->format($this->tax->calculate($this->config->get('shipping_flat_cost'), $this->config->get('shipping_flat_tax_class_id'), $this->config->get('config_tax')), $this->session->data['currency'])
+				'text'         => $this->currency->format($this->tax->calculate($this->config->get('shipping_flat_cost'), $this->config->get('shipping_flat_tax_class_id'), $this->config->get('config_tax')), $this->session->data['currency']),
+				'schedule'     => htmlspecialchars($this->language->get('text_delivery_time'), ENT_QUOTES, 'UTF-8')
 			);
 
 			$method_data = array(
