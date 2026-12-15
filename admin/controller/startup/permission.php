@@ -24,6 +24,7 @@ class ControllerStartupPermission extends Controller {
 				'extension/extension',
 				'extension/feed',
 				'extension/fraud',
+				'octemplates/module',
 				'extension/module',
 				'extension/payment',
 				'extension/shipping',

@@ -340,6 +340,14 @@ class ControllerCommonColumnLeft extends Controller {
 				);
 			}
 
+			if ($this->user->hasPermission('access', 'octemplates/module/oct_smart_checkout')) {
+				$sale[] = array(
+					'name'	   => $this->language->get('text_oct_smart_checkout'),
+					'href'     => $this->url->link('octemplates/module/oct_smart_checkout', 'user_token=' . $this->session->data['user_token'], true),
+					'children' => array()
+				);
+			}
+
 			if ($sale) {
 				$data['menus'][] = array(
 					'id'       => 'menu-sale',

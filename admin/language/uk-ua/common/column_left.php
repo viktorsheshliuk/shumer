@@ -132,6 +132,7 @@ $_['text_blog']                 	   = 'Блог';
 $_['text_blog_article']                = 'Статті блогу';
 $_['text_blog_category']               = 'Категорії блогу';
 $_['text_blog_review']                 = 'Відгуки блогу';
+$_['text_oct_smart_checkout']          = 'Оформлення замовлення (Smart Checkout)';
 $_['text_blog_setting']                = 'Налаштування блогу';
 $_['text_complete_status']             = 'Завершених замовлень'; 
 $_['text_processing_status']           = 'Замовлень в процесі'; 
