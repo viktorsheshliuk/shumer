@@ -206,9 +206,13 @@ var cart = {
 			cart.setTotal(title);
 		}
 	},
+	// The checkout is recognised by its markup: its SEO URL (/checkout) has no route parameter
+	'isCheckout': function() {
+		return $('.oct-checkout').length > 0 || getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout';
+	},
 	// Cart and checkout pages show the cart themselves, so they have to be reloaded
 	'refresh': function() {
-		if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
+		if (cart.isCheckout()) {
 			location = 'index.php?route=checkout/checkout';
 		} else {
 			cart.reload();
@@ -253,7 +257,7 @@ var cart = {
 			success: function(html) {
 				cart.render(html);
 
-				if (getURLVar('route') == 'checkout/cart' || getURLVar('route') == 'checkout/checkout') {
+				if (cart.isCheckout()) {
 					cart.refresh();
 				}
 			},
