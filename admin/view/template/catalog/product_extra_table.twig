@@ -1,0 +1,126 @@
+<div class="table-scroll" data-current="{{ current }}">
+  <table class="table table-bordered table-hover" id="product-extra-table">
+    <thead>
+      <tr>
+        <td class="text-center" style="width: 1px;"><input type="checkbox" class="check-all" /></td>
+        {% for column in columns %}
+        <td class="{{ column.class }}{% if column.hidden %} hide-column{% endif %}">
+          {% if column.href %}
+          <a href="{{ column.href }}" class="{{ column.direction }}">{{ column.title }}</a>
+          {% else %}
+          {{ column.title }}
+          {% endif %}
+        </td>
+        {% endfor %}
+        <td class="text-right">{{ column_action }}</td>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="filter-row">
+        <td></td>
+        {% for column in columns %}
+        <td class="{{ column.class }}{% if column.hidden %} hide-column{% endif %}">
+          {% if column.filter and column.type in ['select', 'category', 'stores', 'toggle'] %}
+          <select name="{{ column.filter }}" class="filter">
+            <option value="*"></option>
+            {% for key, name in column.options %}
+            <option value="{{ key }}"{% if column.value != '' and column.value == key %} selected="selected"{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          {% elseif column.filter %}
+          <input type="text" name="{{ column.filter }}" value="{{ column.value }}" class="filter" />
+          {% else %}
+          {{ column.text }}
+          {% endif %}
+        </td>
+        {% endfor %}
+        <td class="text-right nobr">
+          <button type="button" class="btn btn-default button-filter" title="{{ button_filter }}"><i class="fa fa-search"></i></button>
+          <button type="button" class="btn btn-default button-reset" title="{{ button_reset }}"><i class="fa fa-times"></i></button>
+        </td>
+      </tr>
+      {% for product in products %}
+      <tr class="product-row" data-id="{{ product.product_id }}">
+        <td class="text-center"><input type="checkbox" name="selected[]" value="{{ product.product_id }}" /></td>
+        {% for column in columns %}
+        {% set hidden = column.hidden ? ' hide-column' : '' %}
+        {% if column.type == 'id' %}
+        <td class="{{ column.class }}{{ hidden }}">{{ product.product_id }}</td>
+        {% elseif column.type == 'image' %}
+        <td class="text-center {{ column.class }}{{ hidden }}">
+          <div class="image-wrapper">
+            <a href="#" class="img-thumbnail main-image" id="thumb-image{{ product.product_id }}"><img src="{{ product.thumb }}" alt="" data-placeholder="{{ placeholder }}" /></a>
+            <input type="hidden" value="{{ product.image }}" id="input-image{{ product.product_id }}" />
+            <a href="#" class="image-remove">&times;</a>
+          </div>
+        </td>
+        {% elseif column.type == 'popup' %}
+        <td class="inputs popup-cell {{ column.class }}{{ hidden }}">
+          <span class="popup-text">{{ product.values[column.field] }}</span>
+          <input type="text" class="edit-field" data-field="{{ column.field }}" data-orig="{{ product.values[column.field] }}" value="{{ product.values[column.field] }}" style="display: none;" />
+        </td>
+        {% elseif column.type == 'input' %}
+        <td class="inputs {{ column.class }}{{ hidden }} {{ column.css }}">
+          <input type="text" class="edit-field{% if column.field == 'quantity' %} {{ product.quantity_class }}{% endif %}{% if column.css == 'datepicker' %} date-field{% endif %}" data-field="{{ column.field }}" data-orig="{{ product.values[column.field] }}" value="{{ product.values[column.field] }}"{% if column.css == 'datepicker' %} data-date-format="YYYY-MM-DD"{% endif %} />
+        </td>
+        {% elseif column.type == 'category' %}
+        <td class="category-cell {{ column.class }}{{ hidden }}">
+          <ul>
+            {% for category_id, name in product.categories %}
+            <li data-id="{{ category_id }}">{{ name }}</li>
+            {% endfor %}
+          </ul>
+        </td>
+        {% elseif column.type == 'select' %}
+        <td class="select-cell {{ column.class }}{{ hidden }}" data-field="{{ column.field }}" data-filter="{{ column.filter }}" data-value="{{ product.values[column.field] }}">{{ column.options[product.values[column.field]] }}</td>
+        {% elseif column.type == 'toggle' %}
+        <td class="{{ column.class }}{{ hidden }}">
+          <a href="#" class="toggle {% if product.values[column.field] == '1' %}included{% else %}excluded{% endif %}" data-field="{{ column.field }}" data-on="{{ column.options['1'] }}" data-off="{{ column.options['0'] }}">{{ column.options[product.values[column.field]] }}</a>
+        </td>
+        {% elseif column.type == 'stores' %}
+        <td class="{{ column.class }}{{ hidden }}">
+          {% for store_id, name in column.options %}
+          <div><a href="#" class="toggle-store {% if store_id in product.stores %}included{% else %}excluded{% endif %}" data-store="{{ store_id }}">{{ name }}</a></div>
+          {% endfor %}
+        </td>
+        {% elseif column.type == 'store_links' %}
+        <td class="{{ column.class }}{{ hidden }}">
+          <div><a href="{{ product.view }}" target="_blank">{{ column.options[0] }}</a></div>
+          {% for store in stores %}
+          <div><a href="{{ store.url }}index.php?route=product/product&amp;product_id={{ product.product_id }}" target="_blank">{{ store.name }}</a></div>
+          {% endfor %}
+        </td>
+        {% elseif column.type == 'frontend' %}
+        <td class="text-right frontend-price {{ column.class }}{{ hidden }}">
+          <span class="gross">{{ product.price_gross }}</span><br/>
+          <span class="net">{{ product.price_net }}</span>
+        </td>
+        {% endif %}
+        {% endfor %}
+        <td class="text-right nobr">
+          <a href="{{ product.edit }}" class="pe-action edit-link edit-column{% if edit_hidden %} hide-column{% endif %}" title="{{ switch_edit }}"><i class="fa fa-pencil"></i></a>
+          <a href="{{ product.view }}" class="pe-action view-link view-column{% if view_hidden %} hide-column{% endif %}" target="_blank" title="{{ switch_view }}"><i class="fa fa-eye"></i></a>
+          <a href="{{ product.discount_href }}" class="pe-action price-link discount-link discounts-column{% if product.has_discount %} has-discount{% endif %}{% if discounts_hidden %} hide-column{% endif %}" title="{{ switch_discounts }}"><i class="fa fa-percent"></i></a>
+          <a href="{{ product.special_href }}" class="pe-action price-link special-link specials-column{% if product.has_special %} has-special{% endif %}{% if specials_hidden %} hide-column{% endif %}" title="{{ switch_specials }}"><i class="fa fa-bolt"></i></a>
+          <a href="#" class="pe-action featured-link featured-column{% if product.featured %} is-featured{% endif %}{% if featured_hidden %} hide-column{% endif %}" title="{{ switch_featured }}"><i class="fa fa-star"></i></a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td class="text-center" colspan="{{ columns|length + 2 }}">{{ text_no_results }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-left">{{ pagination }}</div>
+  <div class="col-sm-6 text-right">
+    {{ results }} · {{ text_rows }}
+    <select id="rows-per-page">
+      {% for row in page_rows %}
+      <option value="{{ row }}"{% if row == limit %} selected="selected"{% endif %}>{{ row }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>

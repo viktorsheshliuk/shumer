@@ -1,0 +1,43 @@
+/* Менеджер товарів */
+#product-extra-wrapper .table-scroll{overflow-x: auto; min-height: 420px;}
+#product-extra-table{font-size: 12px;}
+#product-extra-table td{vertical-align: middle;}
+#product-extra-table .hide-column, #product-extra-wrapper .hide-column{display: none;}
+#product-extra-table tr.filter-row input.filter, #product-extra-table tr.filter-row select.filter{width: 100%; min-width: 60px;}
+#product-extra-table td.inputs input.edit-field{min-width: 80px; width: 100%; border: 1px solid transparent; background: transparent; text-align: right; outline: 0;}
+#product-extra-table td.product-column input.edit-field, #product-extra-table td.product-meta-title-column input.edit-field, #product-extra-table td.text-left-input input.edit-field, #product-extra-table td.seo-column input.edit-field{min-width: 180px; text-align: left;}
+#product-extra-table td.inputs input.edit-field:hover{border-color: #ccc;}
+#product-extra-table td.editable{background: #fff;}
+#product-extra-table td.editable input.edit-field{border-color: #66afe9;}
+#product-extra-table td.updated{background: #ffefaf;}
+#product-extra-table td.popup-cell, #product-extra-table td.select-cell, #product-extra-table td.category-cell{cursor: pointer;}
+#product-extra-table td.popup-cell{min-width: 180px;}
+#product-extra-table td.select-cell{min-width: 110px;}
+#product-extra-table td.category-cell{min-width: 200px; vertical-align: top;}
+#product-extra-table td.category-cell ul{margin: 0; padding-left: 15px;}
+#product-extra-table td.date-available-column{position: relative;}
+#product-extra-table .category-editor select{height: auto !important; margin-bottom: 4px; min-width: 260px;}
+#product-extra-table a.included{color: #007700;}
+#product-extra-table a.excluded{color: #770000;}
+#product-extra-table input.red{color: #770000;}
+#product-extra-table input.yellow{color: #ffa500;}
+#product-extra-table input.green{color: #007700;}
+#product-extra-table .gross{color: #683c3c;}
+#product-extra-table .net{color: #777;}
+.image-wrapper{position: relative; width: 110px; margin: 0 auto;}
+.image-wrapper img{width: 100px; height: 100px;}
+.image-wrapper .image-remove{display: none; position: absolute; top: -7px; right: -4px; background: #900; color: #fff; padding: 0 5px;}
+.image-wrapper:hover .image-remove{display: block;}
+#product-extra-table a.pe-action{display: inline-block; min-width: 26px; line-height: 26px; margin: 2px 1px; text-align: center; color: #fff; border-radius: 2px; background: #bbb;}
+#product-extra-table a.pe-action:hover{background: #333;}
+#product-extra-table a.edit-link{background: #ffa100;}
+#product-extra-table a.view-link{background: #a556ff;}
+#product-extra-table a.has-discount{background: #67c918;}
+#product-extra-table a.has-special{background: #0094ff;}
+#product-extra-table a.is-featured{background: #cb0007;}
+#product-extra-table a.pe-action.hide-column{display: none;}
+#product-extra-wrapper .column-switcher, #product-extra-wrapper .settings-box, #product-extra-wrapper .bulk-category{margin-bottom: 15px;}
+#product-extra-wrapper .column-switcher .checkbox-inline{min-width: 150px; margin: 0 0 5px 0;}
+#modal-editor iframe{display: block; width: 100%; height: 65vh; border: 0;}
+#modal-price .modal-body input, #modal-price .modal-body select{min-width: 80px;}
+.bootstrap-datetimepicker-widget{z-index: 1100 !important;}

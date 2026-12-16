@@ -57,6 +57,7 @@ $_['text_payment']                     = 'Оплата';
 $_['text_paypal']                      = 'PayPal';
 $_['text_paypal_search']               = 'Пошук транзакції';
 $_['text_product']                     = 'Товари';
+$_['text_product_extra']               = 'Менеджер товарів';
 $_['text_reports']                     = 'Звіти';
 $_['text_report_sale']                 = 'Продажі';
 $_['text_report_sale_order']           = 'Замовлення';

@@ -1,0 +1,97 @@
+<form class="price-form">
+  <div{% if type != 'discount' %} style="display: none;"{% endif %}>
+    <h3>{{ text_discounts_title }}</h3>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <td>{{ entry_customer_group }}</td>
+          <td>{{ entry_quantity }}</td>
+          <td>{{ entry_priority }}</td>
+          <td>{{ entry_price }}</td>
+          <td>{{ entry_date_start }}</td>
+          <td>{{ entry_date_end }}</td>
+          <td></td>
+        </tr>
+      </thead>
+      <tbody class="price-rows" data-next="{{ product_discounts|length }}">
+        {% for discount in product_discounts %}
+        <tr>
+          <td><select name="product_discount[{{ loop.index0 }}][customer_group_id]" class="form-control">
+              {% for group in customer_groups %}
+              <option value="{{ group.customer_group_id }}"{% if group.customer_group_id == discount.customer_group_id %} selected="selected"{% endif %}>{{ group.name }}</option>
+              {% endfor %}
+            </select></td>
+          <td><input type="text" name="product_discount[{{ loop.index0 }}][quantity]" value="{{ discount.quantity }}" class="form-control" /></td>
+          <td><input type="text" name="product_discount[{{ loop.index0 }}][priority]" value="{{ discount.priority }}" class="form-control" /></td>
+          <td><input type="text" name="product_discount[{{ loop.index0 }}][price]" value="{{ discount.price }}" class="form-control" /></td>
+          <td><input type="text" name="product_discount[{{ loop.index0 }}][date_start]" value="{{ discount.date_start != '0000-00-00' ? discount.date_start }}" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+          <td><input type="text" name="product_discount[{{ loop.index0 }}][date_end]" value="{{ discount.date_end != '0000-00-00' ? discount.date_end }}" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+          <td><button type="button" class="btn btn-danger price-row-remove" title="{{ button_remove }}"><i class="fa fa-minus-circle"></i></button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="btn btn-primary price-row-add"><i class="fa fa-plus-circle"></i> {{ button_add_row }}</button>
+    <script type="text/template" class="price-row-template">
+      <tr>
+        <td><select name="product_discount[--row--][customer_group_id]" class="form-control">
+            {% for group in customer_groups %}
+            <option value="{{ group.customer_group_id }}">{{ group.name }}</option>
+            {% endfor %}
+          </select></td>
+        <td><input type="text" name="product_discount[--row--][quantity]" value="1" class="form-control" /></td>
+        <td><input type="text" name="product_discount[--row--][priority]" value="" class="form-control" /></td>
+        <td><input type="text" name="product_discount[--row--][price]" value="" class="form-control" /></td>
+        <td><input type="text" name="product_discount[--row--][date_start]" value="" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+        <td><input type="text" name="product_discount[--row--][date_end]" value="" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+        <td><button type="button" class="btn btn-danger price-row-remove" title="{{ button_remove }}"><i class="fa fa-minus-circle"></i></button></td>
+      </tr>
+    </script>
+  </div>
+  <div{% if type != 'special' %} style="display: none;"{% endif %}>
+    <h3>{{ text_specials_title }}</h3>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <td>{{ entry_customer_group }}</td>
+          <td>{{ entry_priority }}</td>
+          <td>{{ entry_price }}</td>
+          <td>{{ entry_date_start }}</td>
+          <td>{{ entry_date_end }}</td>
+          <td></td>
+        </tr>
+      </thead>
+      <tbody class="price-rows" data-next="{{ product_specials|length }}">
+        {% for special in product_specials %}
+        <tr>
+          <td><select name="product_special[{{ loop.index0 }}][customer_group_id]" class="form-control">
+              {% for group in customer_groups %}
+              <option value="{{ group.customer_group_id }}"{% if group.customer_group_id == special.customer_group_id %} selected="selected"{% endif %}>{{ group.name }}</option>
+              {% endfor %}
+            </select></td>
+          <td><input type="text" name="product_special[{{ loop.index0 }}][priority]" value="{{ special.priority }}" class="form-control" /></td>
+          <td><input type="text" name="product_special[{{ loop.index0 }}][price]" value="{{ special.price }}" class="form-control" /></td>
+          <td><input type="text" name="product_special[{{ loop.index0 }}][date_start]" value="{{ special.date_start != '0000-00-00' ? special.date_start }}" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+          <td><input type="text" name="product_special[{{ loop.index0 }}][date_end]" value="{{ special.date_end != '0000-00-00' ? special.date_end }}" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+          <td><button type="button" class="btn btn-danger price-row-remove" title="{{ button_remove }}"><i class="fa fa-minus-circle"></i></button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="btn btn-primary price-row-add"><i class="fa fa-plus-circle"></i> {{ button_add_row }}</button>
+    <script type="text/template" class="price-row-template">
+      <tr>
+        <td><select name="product_special[--row--][customer_group_id]" class="form-control">
+            {% for group in customer_groups %}
+            <option value="{{ group.customer_group_id }}">{{ group.name }}</option>
+            {% endfor %}
+          </select></td>
+        <td><input type="text" name="product_special[--row--][priority]" value="" class="form-control" /></td>
+        <td><input type="text" name="product_special[--row--][price]" value="" class="form-control" /></td>
+        <td><input type="text" name="product_special[--row--][date_start]" value="" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+        <td><input type="text" name="product_special[--row--][date_end]" value="" class="form-control date-field" data-date-format="YYYY-MM-DD" /></td>
+        <td><button type="button" class="btn btn-danger price-row-remove" title="{{ button_remove }}"><i class="fa fa-minus-circle"></i></button></td>
+      </tr>
+    </script>
+  </div>
+</form>

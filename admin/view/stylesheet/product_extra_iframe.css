@@ -1,0 +1,4 @@
+/* Форма товару всередині popup-вікна менеджера товарів */
+#header, #column-left, #footer, .page-header{display: none !important;}
+#content{margin-left: 0 !important; left: 0 !important; padding: 0 !important;}
+.container-fluid{padding: 0 !important;}
