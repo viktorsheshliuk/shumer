@@ -751,6 +751,12 @@ div.required .control-label:before {
 	}
 }
 @media (max-width: 991px) {
+	/* the info bar sits above the header, so it scrolls away while the header sticks */
+	.sh-header {
+		position: sticky;
+		top: 0;
+		z-index: 1030;
+	}
 	.sh-bar {
 		/* equal side columns keep the logo centered */
 		grid-template-columns: 1fr auto 1fr;
