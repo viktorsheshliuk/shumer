@@ -1,0 +1,149 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-telegram" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-pencil"></i> {{ text_edit }}</h3>
+      </div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-telegram" class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="module_notificationTelegram_status" id="input-status" class="form-control">
+                <option value="1"{% if module_notificationTelegram_status %} selected{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not module_notificationTelegram_status %} selected{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-token">{{ entry_token }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="module_notificationTelegram_boot_token" id="input-token" value="{{ module_notificationTelegram_boot_token }}" autocomplete="off" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label">{{ entry_chat_id }}</label>
+            <div class="col-sm-10">
+              <div id="chat-ids">
+                {% for chat_id in module_notificationTelegram_chat_ids %}
+                <div class="input-group chat-row" style="margin-bottom: 10px;">
+                  <input type="text" name="module_notificationTelegram_chat_ids[]" value="{{ chat_id }}" class="form-control" />
+                  <span class="input-group-btn"><button type="button" class="btn btn-danger button-remove"><i class="fa fa-trash-o"></i></button></span>
+                </div>
+                {% endfor %}
+              </div>
+              <button type="button" id="button-add-chat" class="btn btn-default"><i class="fa fa-plus"></i> {{ button_add_chat }}</button>
+              <button type="button" id="button-test" class="btn btn-info"><i class="fa fa-paper-plane"></i> {{ button_test }}</button>
+              <div id="test-result" style="margin-top: 10px;"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-order-alert">{{ entry_order_alert }}</label>
+            <div class="col-sm-10">
+              <div class="checkbox">
+                <label><input type="checkbox" name="module_notificationTelegram_order_alert" value="1" id="input-order-alert"{% if module_notificationTelegram_order_alert %} checked{% endif %} /></label>
+              </div>
+              <p><strong>{{ entry_template }}</strong></p>
+              <p>{{ text_placeholders }}:
+                {% for placeholder in order_placeholders %}
+                <button type="button" class="btn btn-default btn-xs button-placeholder" data-target="#input-order-template" data-value="{{ placeholder }}" style="margin: 2px;">{{ placeholder }}</button>
+                {% endfor %}
+              </p>
+              <textarea name="module_notificationTelegram_meassage" id="input-order-template" rows="12" class="form-control">{{ module_notificationTelegram_meassage }}</textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-customer-alert">{{ entry_customer_alert }}</label>
+            <div class="col-sm-10">
+              <div class="checkbox">
+                <label><input type="checkbox" name="module_notificationTelegram_customer_alert" value="1" id="input-customer-alert"{% if module_notificationTelegram_customer_alert %} checked{% endif %} /></label>
+              </div>
+              <p><strong>{{ entry_template }}</strong></p>
+              <p>{{ text_placeholders }}:
+                {% for placeholder in account_placeholders %}
+                <button type="button" class="btn btn-default btn-xs button-placeholder" data-target="#input-account-template" data-value="{{ placeholder }}" style="margin: 2px;">{{ placeholder }}</button>
+                {% endfor %}
+              </p>
+              <textarea name="module_notificationTelegram_new_account_meassage" id="input-account-template" rows="3" class="form-control">{{ module_notificationTelegram_new_account_meassage }}</textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-2 control-label" for="input-return-alert">{{ entry_return_alert }}</label>
+            <div class="col-sm-10">
+              <div class="checkbox">
+                <label><input type="checkbox" name="module_notificationTelegram_return_alert" value="1" id="input-return-alert"{% if module_notificationTelegram_return_alert %} checked{% endif %} /></label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+$('#button-add-chat').on('click', function() {
+  var row = $('<div class="input-group chat-row" style="margin-bottom: 10px;"><input type="text" name="module_notificationTelegram_chat_ids[]" class="form-control" /><span class="input-group-btn"><button type="button" class="btn btn-danger button-remove"><i class="fa fa-trash-o"></i></button></span></div>');
+
+  $('#chat-ids').append(row);
+});
+
+$('#chat-ids').on('click', '.button-remove', function() {
+  $(this).closest('.chat-row').remove();
+});
+
+$('.button-placeholder').on('click', function() {
+  var field = $($(this).data('target'));
+  var position = field[0].selectionStart;
+  var text = field.val();
+  var insert = '{' + $(this).data('value') + '}';
+
+  field.val(text.substring(0, position) + insert + text.substring(position)).focus();
+  field[0].selectionStart = field[0].selectionEnd = position + insert.length;
+});
+
+$('#button-test').on('click', function() {
+  $('#test-result').empty();
+
+  $('#chat-ids input').each(function() {
+    var chat_id = $(this).val();
+
+    $.ajax({
+      url: '{{ test_url }}',
+      type: 'post',
+      data: {token: $('#input-token').val(), chat_id: chat_id},
+      dataType: 'json',
+      success: function(json) {
+        var alert = $('<div class="alert"></div>').addClass(json['success'] ? 'alert-success' : 'alert-danger');
+
+        alert.text(chat_id + ': ' + (json['success'] || json['error']));
+
+        $('#test-result').append(alert);
+      },
+      error: function(xhr, ajaxOptions, thrownError) {
+        $('#test-result').append($('<div class="alert alert-danger"></div>').text(chat_id + ': ' + thrownError));
+      }
+    });
+  });
+});
+//--></script>
+{{ footer }}
