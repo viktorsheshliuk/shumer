@@ -95,6 +95,39 @@ $(document).ready(function() {
 		}
 	});
 
+	// Sticky mobile header: the search row folds into a magnifier button
+	function toggleSearch(open) {
+		$('.sh-header').toggleClass('sh-search-open', open);
+		$('.sh-search-toggle').attr('aria-expanded', open);
+	}
+
+	function updateStickyHeader() {
+		var header = $('.sh-header');
+		var stuck = window.pageYOffset > ($('.sh-infobar').outerHeight() || 0) + 48;
+
+		if (stuck == header.hasClass('sh-stuck')) {
+			return;
+		}
+
+		// Keep the row open if someone is typing in it
+		toggleSearch(stuck && header.find('#search input').is(':focus'));
+		header.toggleClass('sh-stuck', stuck);
+	}
+
+	$(window).on('scroll', updateStickyHeader);
+	updateStickyHeader();
+
+	$('.sh-search-toggle').on('click', function() {
+		var open = !$('.sh-header').hasClass('sh-search-open');
+
+		toggleSearch(open);
+
+		// Focus right in the click handler, otherwise phones do not open the keyboard
+		if (open) {
+			$('header #search input').trigger('focus');
+		}
+	});
+
 	// Side cart
 	function toggleCart(open) {
 		if (open == $('body').hasClass('sh-cart-open')) {

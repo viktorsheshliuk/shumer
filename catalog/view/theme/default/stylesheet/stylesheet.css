@@ -293,6 +293,9 @@ div.required .control-label:before {
 .sh-icon .fa {
 	font-size: 20px;
 }
+.sh-search-toggle {
+	display: none;
+}
 .sh-badge {
 	position: absolute;
 	top: 2px;
@@ -756,6 +759,25 @@ div.required .control-label:before {
 		position: sticky;
 		top: 0;
 		z-index: 1030;
+	}
+	/* 48px is the hidden search row: the margin makes up for it so the page does not jump */
+	.sh-header.sh-stuck {
+		margin-bottom: 68px;
+	}
+	.sh-header.sh-stuck.sh-search-open {
+		margin-bottom: 20px;
+	}
+	.sh-stuck .sh-search-toggle {
+		display: inline-flex;
+	}
+	.sh-stuck .sh-search {
+		display: none;
+	}
+	.sh-stuck.sh-search-open .sh-search {
+		display: block;
+	}
+	.sh-stuck:not(.sh-search-open) .sh-bar {
+		grid-row-gap: 0;
 	}
 	.sh-bar {
 		/* equal side columns keep the logo centered */
