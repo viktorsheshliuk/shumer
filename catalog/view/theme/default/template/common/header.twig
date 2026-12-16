@@ -49,6 +49,11 @@
 {% endfor %}
 </head>
 <body>
+{% if infobar %}
+<div class="sh-infobar" style="color: {{ infobar.color }}; background-color: {{ infobar.background }};">
+  <div class="container">{{ infobar.text }}</div>
+</div>
+{% endif %}
 <header class="sh-header">
   <div class="container">
     <div class="sh-bar">

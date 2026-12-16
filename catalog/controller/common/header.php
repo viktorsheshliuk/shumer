@@ -95,6 +95,26 @@ class ControllerCommonHeader extends Controller {
 		$data['telephone'] = $this->config->get('config_telephone');
 		$data['telephone_href'] = preg_replace('/[^0-9+]/', '', $data['telephone']);
 		
+		// Info bar above the header
+		$data['infobar'] = array();
+
+		if ($this->config->get('module_infobar_status')) {
+			$infobar_text = (array)$this->config->get('module_infobar_text');
+			$language_id = $this->config->get('config_language_id');
+
+			if (isset($infobar_text[$language_id]) && trim($infobar_text[$language_id]) !== '') {
+				$color = $this->config->get('module_infobar_color');
+				$background = $this->config->get('module_infobar_background');
+
+				$data['infobar'] = array(
+					// The request class has already escaped the saved value once
+					'text'       => htmlspecialchars(html_entity_decode($infobar_text[$language_id], ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8'),
+					'color'      => preg_match('/^#[0-9a-f]{6}$/i', $color) ? $color : '#ffffff',
+					'background' => preg_match('/^#[0-9a-f]{6}$/i', $background) ? $background : '#222222'
+				);
+			}
+		}
+
 		$data['search'] = $this->load->controller('common/search');
 		$data['cart'] = $this->load->controller('common/cart');
 		$data['menu'] = $this->load->controller('common/menu');

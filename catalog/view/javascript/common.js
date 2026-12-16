@@ -128,6 +128,24 @@ $(document).ready(function() {
 		}
 	});
 
+	// "Added to cart" popup
+	$(document).on('click', '.sh-added-close, .sh-added-continue', function() {
+		cart.hideAdded();
+	});
+
+	// a click on the backdrop, not inside the box
+	$(document).on('click', '.sh-added', function(e) {
+		if (e.target === this) {
+			cart.hideAdded();
+		}
+	});
+
+	$(document).on('keydown', function(e) {
+		if (e.keyCode == 27) {
+			cart.hideAdded();
+		}
+	});
+
 	// Product List
 	$('#list-view').click(function() {
 		$('#content .product-grid > .clearfix').remove();
@@ -205,6 +223,49 @@ var cart = {
 		if (title) {
 			cart.setTotal(title);
 		}
+
+		cart.fillAdded();
+	},
+	// The popup shows a copy of the side cart row of the product just added
+	'addedId': null,
+	'addedFocus': null,
+	'fillAdded': function() {
+		if (!cart.addedId) {
+			return false;
+		}
+
+		// only the side cart: the popup is inside #cart too and holds the previous copy
+		var item = $('#cart .sh-cart-content .sh-cart-item[data-cart-id="' + cart.addedId + '"]');
+
+		$('#cart .sh-added-list').empty().append(item.clone());
+
+		return item.length > 0;
+	},
+	'showAdded': function(cart_id) {
+		var focus = document.activeElement;
+
+		cart.reload().done(function() {
+			cart.addedId = cart_id;
+
+			if (cart.fillAdded()) {
+				cart.addedFocus = focus;
+				$('body').addClass('sh-added-open');
+
+				// focusable only once visible
+				setTimeout(function() {
+					$('.sh-added-close').trigger('focus');
+				}, 50);
+			}
+		});
+	},
+	'hideAdded': function() {
+		if (!$('body').hasClass('sh-added-open')) {
+			return;
+		}
+
+		$('body').removeClass('sh-added-open');
+		cart.addedId = null;
+		$(cart.addedFocus).trigger('focus');
 	},
 	// The checkout is recognised by its markup: its SEO URL (/checkout) has no route parameter
 	'isCheckout': function() {
@@ -232,13 +293,9 @@ var cart = {
 				}
 
 				if (json['success']) {
-					$('#content').parent().before('<div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> ' + json['success'] + ' <button type="button" class="close" data-dismiss="alert">&times;</button></div>');
-
 					cart.setTotal(json['total']);
 
-					$('html, body').animate({ scrollTop: 0 }, 'slow');
-
-					cart.reload();
+					cart.showAdded(json['cart_id']);
 				}
 			},
 			error: function(xhr, ajaxOptions, thrownError) {

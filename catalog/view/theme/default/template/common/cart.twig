@@ -10,7 +10,7 @@
       {% if products or vouchers %}
       <ul class="sh-cart-list">
         {% for product in products %}
-        <li class="sh-cart-item">
+        <li class="sh-cart-item" data-cart-id="{{ product.cart_id }}">
           {% if product.thumb %}
           <a class="sh-cart-thumb" href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" /></a>
           {% endif %}
@@ -62,4 +62,17 @@
       {% endif %}
     </div>
   </aside>
+  <div class="sh-added" role="dialog" aria-modal="true" aria-labelledby="sh-added-title">
+    <div class="sh-added-box">
+      <div class="sh-added-head">
+        <span id="sh-added-title">{{ text_added }}</span>
+        <button type="button" class="sh-added-close" title="{{ text_close }}">&times;</button>
+      </div>
+      <ul class="sh-added-list"></ul>
+      <div class="sh-added-foot">
+        <a class="sh-added-checkout" href="{{ checkout }}">{{ text_checkout }}</a>
+        <button type="button" class="sh-added-continue">{{ text_continue }}</button>
+      </div>
+    </div>
+  </div>
 </div>
