@@ -1,7 +1,7 @@
 <?php
 
 // Heading
-$_['heading_title']    = 'Фіксована вартість доставки';
+$_['heading_title']    = 'Кур\'єр по Києву';
 
 // Text
 $_['text_shipping']    = 'Доставка';
