@@ -1759,3 +1759,54 @@ html[dir=rtl] .container .row:first-child  .col-sm-4, html[dir=rtl] .container .
 		width: 1600px;
 	}
 }
+
+/* load more + pagination (storefront lists) */
+.load-more {
+	margin: 24px 0 40px;
+	text-align: center;
+	clear: both;
+}
+.load-more__count {
+	margin: 0 0 16px;
+	color: #888;
+	font-size: 14px;
+}
+.load-more__btn {
+	min-width: 180px;
+	padding: 10px 24px;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: .02em;
+}
+.load-more .pagination {
+	display: block;
+	margin: 24px 0 0;
+}
+.load-more .pagination > li {
+	display: inline-block;
+}
+.load-more .pagination > li > a,
+.load-more .pagination > li > span {
+	float: none;
+	padding: 4px 12px;
+	color: #000;
+	font-size: 15px;
+	background: none;
+	border: 0;
+	border-radius: 0;
+}
+.load-more .pagination > li > a:hover,
+.load-more .pagination > li > a:focus {
+	color: #000;
+	background: none;
+	text-decoration: underline;
+}
+.load-more .pagination > .active > span,
+.load-more .pagination > .active > span:hover {
+	color: #888;
+	background: none;
+}
+.load-more .pagination > .disabled > span {
+	color: #888;
+	background: none;
+}

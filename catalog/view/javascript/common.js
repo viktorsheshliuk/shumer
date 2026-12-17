@@ -730,3 +730,33 @@ $(document).delegate('.agree', 'click', function(e) {
 		}
 	}, true);
 })();
+
+// "Показати ще": append the next page of products without reloading
+(function () {
+	document.addEventListener('click', function (e) {
+		var btn = e.target.closest ? e.target.closest('.load-more__btn') : null;
+		if (!btn) return;
+		e.preventDefault();
+		if (btn.disabled) return;
+
+		var box = btn.closest('[data-load-more]');
+		var list = document.querySelector('.category-products');
+		if (!box || !list) { location.href = btn.href; return; }
+
+		btn.disabled = true;
+		fetch(btn.href, { credentials: 'same-origin' })
+			.then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+			.then(function (html) {
+				var doc = new DOMParser().parseFromString(html, 'text/html');
+				var newList = doc.querySelector('.category-products');
+				var newBox = doc.querySelector('[data-load-more]');
+				if (!newList || !newBox) throw new Error('no content');
+
+				while (newList.firstElementChild) {
+					list.appendChild(newList.firstElementChild);
+				}
+				box.innerHTML = newBox.innerHTML;
+			})
+			.catch(function () { location.href = btn.href; });
+	});
+})();

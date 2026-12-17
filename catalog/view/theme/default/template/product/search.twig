@@ -117,9 +117,10 @@
         </div>
         {% endfor %}
       </div>
-      <div class="row">
-        <div class="col-sm-6 text-left">{{ pagination }}</div>
-        <div class="col-sm-6 text-right">{{ results }}</div>
+      <div class="load-more" data-load-more>
+        <p class="load-more__count">{{ text_shown }}</p>
+        {% if next_url %}<a href="{{ next_url }}" class="btn btn-primary load-more__btn">{{ button_show_more }}</a>{% endif %}
+        {{ pagination }}
       </div>
       {% else %}
       <p>{{ text_empty }}</p>
