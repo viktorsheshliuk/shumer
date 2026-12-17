@@ -1,37 +1,39 @@
-<div class="product-thumb">
-  <div class="image"><a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-responsive" /></a></div>
-  <div>
-    <div class="caption">
-      <h4><a href="{{ product.href }}">{{ product.name }}</a></h4>
-      <p>{{ product.description }}</p>
-      {% if product.price %}
-      <p class="price">
-        {% if not product.special %}
-        {{ product.price }}
-        {% else %}
-        <span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>
-        {% endif %}
-        {% if product.tax %}
-        <span class="price-tax">{{ text_tax }} {{ product.tax }}</span>
-        {% endif %}
-      </p>
-      {% endif %}
-      {% if product.rating %}
-      <div class="rating">
-        {% for i in 1..5 %}
-        {% if product.rating < i %}
-        <span class="fa fa-stack"><i class="fa fa-star-o fa-stack-2x"></i></span>
-        {% else %}
-        <span class="fa fa-stack"><i class="fa fa-star fa-stack-2x"></i><i class="fa fa-star-o fa-stack-2x"></i></span>
-        {% endif %}
+<div class="product-thumb product-card{% if product.attributes %} has-attrs{% endif %}">
+  <div class="pc-main">
+    <div class="pc-media">
+      <div class="pc-slides">
+        <a href="{{ product.href }}" class="pc-slide"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" width="400" height="400" loading="{{ product.eager ? 'eager' : 'lazy' }}" decoding="async" /></a>
+        {% for image in product.images %}
+        <a href="{{ product.href }}" class="pc-slide"><img data-src="{{ image }}" alt="{{ product.name }}" width="400" height="400" decoding="async" /></a>
         {% endfor %}
       </div>
+      {% if product.images %}
+      <button type="button" class="pc-arrow pc-prev" aria-label="{{ text_prev_image }}"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.5 1.5L1.5 11l9 9.5"/></svg></button>
+      <button type="button" class="pc-arrow pc-next" aria-label="{{ text_next_image }}"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1.5 1.5L10.5 11l-9 9.5"/></svg></button>
+      <div class="pc-dots">{% for i in 0..product.images|length %}<span{% if i == 0 %} class="active"{% endif %}></span>{% endfor %}</div>
       {% endif %}
+      <button type="button" class="pc-wish{% if product.in_wishlist %} is-active{% endif %}" data-product-id="{{ product.product_id }}" title="{{ button_wishlist }}" aria-label="{{ button_wishlist }}" onclick="wishlist.toggle(this, '{{ product.product_id }}');"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 22 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.0013 4.84301L10.9999 4.84019M10.9999 4.84019C10.5285 3.86381 9.36871 1.5 6.39007 1.5C3.8405 1.5 1.49652 4.1502 1.59063 7.03594C1.6542 9.18014 3.09635 10.9345 4.79027 12.5914C6.47739 14.2416 8.06091 15.7312 9.20677 16.794C10.2221 17.7357 11.7802 17.7353 12.7952 16.7933C13.9413 15.7296 15.5248 14.2393 17.2096 12.5914C18.9035 10.9345 20.3457 9.18014 20.4092 7.03594C20.5033 4.1502 18.1594 1.5 15.6098 1.5C12.6312 1.5 11.4713 3.86381 10.9999 4.84019ZM10.9999 4.84019L10.9986 4.84301"/></svg></button>
     </div>
-    <div class="button-group">
-      <button type="button" onclick="cart.add('{{ product.product_id }}', '{{ product.minimum }}');"><i class="fa fa-shopping-cart"></i> <span class="hidden-xs hidden-sm hidden-md">{{ button_cart }}</span></button>
-      <button type="button" data-toggle="tooltip" title="{{ button_wishlist }}" onclick="wishlist.add('{{ product.product_id }}');"><i class="fa fa-heart"></i></button>
-      <button type="button" data-toggle="tooltip" title="{{ button_compare }}" onclick="compare.add('{{ product.product_id }}');"><i class="fa fa-exchange"></i></button>
+    <h4 class="pc-title"><a href="{{ product.href }}">{{ product.name }}</a></h4>
+    <div class="pc-bottom">
+      {% if product.price %}
+      <div class="price">
+        {% if not product.special %}
+        <span class="price-regular">{{ product.price }}</span>
+        {% else %}
+        <span class="price-old">{{ product.price }}</span>
+        <span class="price-new">{{ product.special }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <button type="button" class="pc-cart" onclick="cart.add('{{ product.product_id }}', '{{ product.minimum }}');"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.9031 14.301H7.4931C6.33794 14.301 5.34659 13.4783 5.1337 12.3429L3.34511 2.80371C3.20318 2.04679 2.54228 1.49829 1.77218 1.49829H1.5M6.70111 17.1016C6.70111 17.3226 6.52198 17.5017 6.30102 17.5017C6.08006 17.5017 5.90094 17.3226 5.90094 17.1016M6.70111 17.1016C6.70111 16.8807 6.52198 16.7015 6.30102 16.7015C6.08006 16.7015 5.90094 16.8807 5.90094 17.1016M6.70111 17.1016H5.90094M15.503 17.1016C15.503 17.3226 15.3239 17.5017 15.1029 17.5017C14.8819 17.5017 14.7028 17.3226 14.7028 17.1016M15.503 17.1016C15.503 16.8807 15.3239 16.7015 15.1029 16.7015C14.8819 16.7015 14.7028 16.8807 14.7028 17.1016M15.503 17.1016H14.7028M3.4004 3.09863H15.8993C16.8784 3.09863 17.6279 3.96986 17.4817 4.93792L16.7568 9.73894C16.6386 10.5216 15.9659 11.1003 15.1744 11.1003H4.90072L3.4004 3.09863Z"/></svg><span class="pc-cart-text">{{ button_buy }}</span></button>
     </div>
   </div>
+  {% if product.attributes %}
+  <ul class="pc-attrs">
+    {% for attribute in product.attributes %}
+    <li><span>{{ attribute.name }}:</span> {{ attribute.text }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 </div>

@@ -109,9 +109,16 @@
           </div>
         </div>
       </div>
-      <div class="row">
+      {% if column_left and column_right %}
+      {% set product_class = 'col-lg-6 col-md-6 col-sm-12 col-xs-6' %}
+      {% elseif column_left or column_right %}
+      {% set product_class = 'col-lg-3 col-md-4 col-sm-6 col-xs-6' %}
+      {% else %}
+      {% set product_class = 'col-lg-3 col-md-3 col-sm-6 col-xs-6' %}
+      {% endif %}
+      <div class="row category-products">
         {% for product in products %}
-        <div class="product-layout product-list col-xs-12">
+        <div class="product-layout product-grid {{ product_class }}">
           {{ product.card }}
         </div>
         {% endfor %}

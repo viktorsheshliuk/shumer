@@ -431,6 +431,49 @@ var wishlist = {
 			}
 		});
 	},
+	'updateCount': function(total) {
+		if (!total) {
+			return;
+		}
+
+		var count = parseInt((String(total).match(/\d+/) || [0])[0], 10);
+
+		$('.sh-wishlist-count').text(count);
+		$('#wishlist-total .sh-wishlist-count').toggleClass('hidden', !count);
+		$('#wishlist-total').attr('title', total);
+	},
+	// heart on a product card: add / remove without alert and without scrolling
+	'toggle': function(btn, product_id) {
+		var $cards = $('.pc-wish[data-product-id="' + product_id + '"]');
+		var adding = !$(btn).hasClass('is-active');
+
+		$cards.toggleClass('is-active', adding);
+
+		$.ajax({
+			url: 'index.php?route=account/wishlist/' + (adding ? 'add' : 'remove'),
+			type: 'post',
+			data: 'product_id=' + product_id,
+			dataType: 'json',
+			success: function(json) {
+				if (json['redirect']) {
+					location = json['redirect'];
+
+					return;
+				}
+
+				if (!json['total']) {
+					$cards.toggleClass('is-active', !adding);
+
+					return;
+				}
+
+				wishlist.updateCount(json['total']);
+			},
+			error: function() {
+				$cards.toggleClass('is-active', !adding);
+			}
+		});
+	},
 	'remove': function() {
 
 	}
@@ -622,3 +665,68 @@ $(document).delegate('.agree', 'click', function(e) {
 		});
 	}
 })(window.jQuery);
+
+
+// product card: lazy slider images, arrows and dots (works for ajax-loaded cards too)
+(function() {
+	function loadSlides(card) {
+		if (card.getAttribute('data-loaded')) {
+			return;
+		}
+
+		card.setAttribute('data-loaded', '1');
+
+		var imgs = card.querySelectorAll('img[data-src]');
+
+		for (var i = 0; i < imgs.length; i++) {
+			imgs[i].src = imgs[i].getAttribute('data-src');
+			imgs[i].removeAttribute('data-src');
+		}
+	}
+
+	function cardOf(el) {
+		return el && el.closest ? el.closest('.product-card') : null;
+	}
+
+	['mouseover', 'touchstart', 'focusin'].forEach(function(type) {
+		document.addEventListener(type, function(e) {
+			var card = cardOf(e.target);
+
+			if (card) {
+				loadSlides(card);
+			}
+		}, {passive: true});
+	});
+
+	document.addEventListener('click', function(e) {
+		var arrow = e.target.closest ? e.target.closest('.pc-arrow') : null;
+
+		if (!arrow) {
+			return;
+		}
+
+		var slides = arrow.parentNode.querySelector('.pc-slides');
+		var dir = arrow.classList.contains('pc-next') ? 1 : -1;
+		var count = slides.children.length;
+		var index = Math.round(slides.scrollLeft / slides.clientWidth) + dir;
+
+		index = (index + count) % count;
+
+		slides.scrollTo({left: index * slides.clientWidth, behavior: 'smooth'});
+	});
+
+	document.addEventListener('scroll', function(e) {
+		var slides = e.target;
+
+		if (!slides.classList || !slides.classList.contains('pc-slides')) {
+			return;
+		}
+
+		var dots = slides.parentNode.querySelectorAll('.pc-dots span');
+		var index = Math.round(slides.scrollLeft / slides.clientWidth);
+
+		for (var i = 0; i < dots.length; i++) {
+			dots[i].classList.toggle('active', i === index);
+		}
+	}, true);
+})();

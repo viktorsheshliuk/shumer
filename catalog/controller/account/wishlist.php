@@ -160,4 +160,43 @@ class ControllerAccountWishList extends Controller {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
 	}
+
+	public function remove() {
+		$this->load->language('account/wishlist');
+
+		$json = array();
+
+		$product_id = isset($this->request->post['product_id']) ? (int)$this->request->post['product_id'] : 0;
+
+		if ($product_id) {
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				$this->model_account_wishlist->deleteWishlist($product_id);
+
+				$total = $this->model_account_wishlist->getTotalWishlist();
+			} else {
+				$wishlist = array();
+
+				if (isset($this->session->data['wishlist'])) {
+					foreach ($this->session->data['wishlist'] as $id) {
+						if ((int)$id != $product_id) {
+							$wishlist[] = $id;
+						}
+					}
+				}
+
+				$this->session->data['wishlist'] = $wishlist;
+
+				$total = count($wishlist);
+			}
+
+			$json['success'] = $this->language->get('text_remove');
+
+			$json['total'] = sprintf($this->language->get('text_wishlist'), $total);
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
 }
