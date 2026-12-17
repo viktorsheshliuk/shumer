@@ -6,9 +6,9 @@
 /* Фон на всю ширину екрана без горизонтальної прокрутки */
 .category-wall--filled {
 	padding: 40px 0;
-	background: var(--category-wall-bg);
+	/* background: var(--category-wall-bg);
 	box-shadow: 0 0 0 100vmax var(--category-wall-bg);
-	clip-path: inset(0 -100vmax);
+	clip-path: inset(0 -100vmax); */
 }
 
 .category-wall__title {
@@ -40,6 +40,7 @@
 
 .category-wall--filled .category-wall__card {
 	border: 0;
+	border-radius: 8px;
 }
 
 .category-wall:not(.category-wall--filled) .category-wall__card {

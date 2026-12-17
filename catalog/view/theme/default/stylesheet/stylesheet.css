@@ -1643,10 +1643,32 @@ body {
 }
 
 /* module with 5 cards per row (home "Рекомендуємо") */
+.category-products.products-5 {
+	/* + 10px card margin = 50px gap below the module */
+	margin-bottom: 40px;
+}
 @media (min-width: 992px) {
 	.category-products.products-5 > .product-layout {
 		width: 20%;
 	}
+}
+
+.module-title {
+	margin: 0 0 30px;
+	color: #222;
+	font-size: 32px;
+	font-weight: 700;
+}
+@media (max-width: 767px) {
+	.module-title {
+		margin-bottom: 20px;
+		font-size: 24px;
+	}
+}
+#column-left .module-title,
+#column-right .module-title {
+	margin-bottom: 20px;
+	font-size: 22px;
 }
 
 /* fixed colum left + content + right*/
