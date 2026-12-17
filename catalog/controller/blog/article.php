@@ -193,6 +193,8 @@ class ControllerBlogArticle extends Controller {
 			$data['rating'] = (int)$article_info['rating'];
 			$data['gstatus'] = (int)$article_info['gstatus'];
 			$data['description'] = html_entity_decode($article_info['description'], ENT_QUOTES, 'UTF-8');
+
+			$this->addStructuredData($article_info);
 			
 			$data['articles'] = array();
 			
@@ -380,6 +382,44 @@ class ControllerBlogArticle extends Controller {
     	}
   	}
 	
+	// Мікророзмітка та Open Graph статті
+	private function addStructuredData($article_info) {
+		$server = $this->request->server['HTTPS'] ? $this->config->get('config_ssl') : $this->config->get('config_url');
+		$url = html_entity_decode($this->url->link('blog/article', 'article_id=' . $article_info['article_id']), ENT_QUOTES, 'UTF-8');
+		$store = array('@type' => 'Organization', 'name' => $this->document->plainText($this->config->get('config_name')), 'url' => $server);
+
+		$article = array(
+			'@type'            => 'BlogPosting',
+			'headline'         => utf8_substr($this->document->plainText($article_info['name']), 0, 110),
+			'url'              => $url,
+			'mainEntityOfPage' => $url,
+			'datePublished'    => date('c', strtotime($article_info['date_added'])),
+			'author'           => $store,
+			'publisher'        => $store
+		);
+
+		if ((int)$article_info['date_modified']) {
+			$article['dateModified'] = date('c', strtotime($article_info['date_modified']));
+		}
+
+		if ($article_info['image'] && is_file(DIR_IMAGE . $article_info['image'])) {
+			$image = $server . 'image/' . str_replace(' ', '%20', $article_info['image']);
+
+			$article['image'] = $image;
+
+			$this->document->setOgImage($image);
+		}
+
+		$description = $this->document->plainText($article_info['description']);
+
+		if ($description !== '') {
+			$article['description'] = utf8_substr($description, 0, 300);
+		}
+
+		$this->document->setOgType('article');
+		$this->document->addJsonLd($article);
+	}
+
 	public function download() {
 
 		$this->load->model('blog/article');

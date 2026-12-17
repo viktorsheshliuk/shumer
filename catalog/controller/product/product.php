@@ -475,6 +475,8 @@ class ControllerProductProduct extends Controller {
 
 			$this->model_catalog_product->updateViewed($this->request->get['product_id']);
 			
+			$this->addStructuredData($product_info, $data['breadcrumbs']);
+
 			$data['column_left'] = $this->load->controller('common/column_left');
 			$data['column_right'] = $this->load->controller('common/column_right');
 			$data['content_top'] = $this->load->controller('common/content_top');
@@ -554,6 +556,113 @@ class ControllerProductProduct extends Controller {
 
 			$this->response->setOutput($this->load->view('error/not_found', $data));
 		}
+	}
+
+	// Мікророзмітка та Open Graph товару. Ідентифікатори й ціна - як у фіді google_base
+	private function addStructuredData($product_info, $breadcrumbs) {
+		$url = html_entity_decode($this->url->link('product/product', 'product_id=' . $product_info['product_id']), ENT_QUOTES, 'UTF-8');
+
+		$product = array(
+			'@type' => 'Product',
+			'name'  => $this->document->plainText($product_info['name']),
+			'url'   => $url
+		);
+
+		$images = array();
+
+		if ($product_info['image']) {
+			$filenames = array($product_info['image']);
+
+			foreach ($this->model_catalog_product->getProductImages($product_info['product_id']) as $result) {
+				$filenames[] = $result['image'];
+			}
+
+			foreach ($filenames as $filename) {
+				$image = $filename ? $this->model_tool_image->resize($filename, 800, 800) : '';
+
+				if ($image) {
+					$images[] = str_replace(' ', '%20', $image);
+				}
+			}
+		}
+
+		if ($images) {
+			$product['image'] = array_values(array_unique($images));
+
+			$this->document->setOgImage($images[0]);
+		}
+
+		$this->document->setOgType('product');
+
+		$description = $this->document->plainText($product_info['description']);
+
+		if ($description !== '') {
+			$product['description'] = utf8_substr($description, 0, 5000);
+		}
+
+		$sku = $this->document->plainText($product_info['sku'] !== '' ? $product_info['sku'] : $product_info['model']);
+
+		if ($sku !== '') {
+			$product['sku'] = $sku;
+		}
+
+		$mpn = $this->document->plainText($product_info['mpn']);
+
+		if ($mpn !== '') {
+			$product['mpn'] = $mpn;
+		}
+
+		foreach (array('ean', 'upc', 'isbn') as $field) {
+			$value = preg_replace('/[\s-]+/', '', (string)$product_info[$field]);
+
+			if (preg_match('/^(\d{8}|\d{12,14})$/', $value)) {
+				$product['gtin'] = $value;
+
+				break;
+			}
+		}
+
+		$brand = $this->document->plainText($product_info['manufacturer']);
+
+		if ($brand !== '') {
+			$product['brand'] = array('@type' => 'Brand', 'name' => $brand);
+		}
+
+		if ($this->config->get('config_review_status') && (int)$product_info['reviews'] > 0 && (int)$product_info['rating'] > 0) {
+			$product['aggregateRating'] = array(
+				'@type'       => 'AggregateRating',
+				'ratingValue' => (int)$product_info['rating'],
+				'reviewCount' => (int)$product_info['reviews']
+			);
+		}
+
+		$price = (float)$product_info['price'];
+
+		if ((float)$product_info['special'] > 0 && (float)$product_info['special'] < $price) {
+			$price = (float)$product_info['special'];
+		}
+
+		// Приховану від гостей ціну не розкриваємо
+		if ($price > 0 && ($this->customer->isLogged() || !$this->config->get('config_customer_price'))) {
+			$currency = $this->session->data['currency'];
+			$value = $this->currency->format($this->tax->calculate($price, $product_info['tax_class_id'], $this->config->get('config_tax')), $currency, '', false);
+
+			$product['offers'] = array(
+				'@type'         => 'Offer',
+				'url'           => $url,
+				'price'         => number_format($value, 2, '.', ''),
+				'priceCurrency' => $currency,
+				'availability'  => 'https://schema.org/' . ($product_info['quantity'] > 0 ? 'InStock' : 'OutOfStock'),
+				'itemCondition' => 'https://schema.org/NewCondition'
+			);
+		}
+
+		$this->document->addJsonLd($product);
+
+		// Остання крихта веде на канонічну адресу
+		$breadcrumbs[count($breadcrumbs) - 1]['href'] = $url;
+
+		$this->document->addBreadcrumbsJsonLd($breadcrumbs);
 	}
 
 	public function review() {

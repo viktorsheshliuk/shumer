@@ -63,6 +63,8 @@ class ControllerCommonHeader extends Controller {
 		}
 		
 		$data['og_image'] = $this->document->getOgImage();
+		$data['og_type'] = $this->document->getOgType() ? $this->document->getOgType() : 'website';
+		$data['json_ld'] = $this->document->getJsonLd();
 		
 
 

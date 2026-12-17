@@ -20,6 +20,8 @@ class Document {
 	private $styles = array();
 	private $scripts = array();
 	private $og_image;
+	private $og_type;
+	private $json_ld = array();
 
 	/**
      * 
@@ -166,5 +168,61 @@ class Document {
 
 	public function getOgImage() {
 		return $this->og_image;
+	}
+
+	public function setOgType($type) {
+		$this->og_type = $type;
+	}
+
+	public function getOgType() {
+		return $this->og_type;
+	}
+
+	// Мікророзмітка schema.org, виводиться в <head>
+	public function addJsonLd($data) {
+		$this->json_ld[] = array_merge(array('@context' => 'https://schema.org'), $data);
+	}
+
+	public function getJsonLd() {
+		$output = array();
+
+		foreach ($this->json_ld as $data) {
+			// JSON_HEX_TAG не дає тексту закрити тег <script>
+			$json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+
+			if ($json) {
+				$output[] = $json;
+			}
+		}
+
+		return $output;
+	}
+
+	public function addBreadcrumbsJsonLd($breadcrumbs) {
+		$items = array();
+
+		foreach (array_values($breadcrumbs) as $key => $breadcrumb) {
+			$name = $this->plainText($breadcrumb['text']);
+
+			$items[] = array(
+				'@type'    => 'ListItem',
+				'position' => $key + 1,
+				// Перша крихта в шаблоні - лише іконка
+				'name'     => $name !== '' ? $name : 'Головна',
+				'item'     => html_entity_decode($breadcrumb['href'], ENT_QUOTES, 'UTF-8')
+			);
+		}
+
+		$this->addJsonLd(array('@type' => 'BreadcrumbList', 'itemListElement' => $items));
+	}
+
+	// Простий текст без HTML та сутностей
+	public function plainText($text) {
+		$text = html_entity_decode((string)$text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$text = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', ' ', $text);
+		$text = preg_replace('#<(br|/p|/div|/li|/tr|/td|/h[1-6])\b[^>]*>#i', ' ', $text);
+		$text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+		return trim(preg_replace('/[\s\x{A0}]+/u', ' ', $text));
 	}
 }
