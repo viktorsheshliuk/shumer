@@ -5,10 +5,10 @@
     <div class="dropdown-menu">
       <ul class="sh-categories">
         {% for category in categories %}
-        <li>
+        <li{% if category.children %} class="has-children"{% endif %}>
           <a class="sh-category" href="{{ category.href }}">{{ category.name }}</a>
           {% if category.children %}
-          <ul>
+          <ul class="sh-sub">
             {% for child in category.children %}
             <li><a href="{{ child.href }}">{{ child.name }}</a></li>
             {% endfor %}

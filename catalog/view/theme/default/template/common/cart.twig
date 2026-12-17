@@ -1,5 +1,5 @@
 <div id="cart" class="sh-cart">
-  <button type="button" class="sh-icon sh-cart-toggle" aria-controls="sh-cart-panel" aria-expanded="false" title="{{ text_items }}"><i class="fa fa-shopping-cart"></i><span id="cart-total" class="sh-badge{% if not count %} hidden{% endif %}">{{ count }}</span></button>
+  <button type="button" class="sh-icon sh-cart-toggle" aria-controls="sh-cart-panel" aria-expanded="false" title="{{ text_items }}"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.9031 14.301H7.4931C6.33794 14.301 5.34659 13.4783 5.1337 12.3429L3.34511 2.80371C3.20318 2.04679 2.54228 1.49829 1.77218 1.49829H1.5M6.70111 17.1016C6.70111 17.3226 6.52198 17.5017 6.30102 17.5017C6.08006 17.5017 5.90094 17.3226 5.90094 17.1016M6.70111 17.1016C6.70111 16.8807 6.52198 16.7015 6.30102 16.7015C6.08006 16.7015 5.90094 16.8807 5.90094 17.1016M6.70111 17.1016H5.90094M15.503 17.1016C15.503 17.3226 15.3239 17.5017 15.1029 17.5017C14.8819 17.5017 14.7028 17.3226 14.7028 17.1016M15.503 17.1016C15.503 16.8807 15.3239 16.7015 15.1029 16.7015C14.8819 16.7015 14.7028 16.8807 14.7028 17.1016M15.503 17.1016H14.7028M3.4004 3.09863H15.8993C16.8784 3.09863 17.6279 3.96986 17.4817 4.93792L16.7568 9.73894C16.6386 10.5216 15.9659 11.1003 15.1744 11.1003H4.90072L3.4004 3.09863Z"/></svg><span id="cart-total" class="sh-badge{% if not count %} hidden{% endif %}">{{ count }}</span></button>
   <div class="sh-cart-overlay"></div>
   <aside class="sh-cart-panel" id="sh-cart-panel" role="dialog" aria-modal="true" aria-labelledby="sh-cart-title">
     <div class="sh-cart-head">
@@ -17,7 +17,7 @@
           <div class="sh-cart-info">
             <div class="sh-cart-row">
               <a class="sh-cart-name" href="{{ product.href }}">{{ product.name }}</a>
-              <button type="button" class="sh-cart-remove" onclick="cart.remove('{{ product.cart_id }}');" title="{{ button_remove }}">&times;</button>
+              <button type="button" class="sh-cart-remove" onclick="cart.remove('{{ product.cart_id }}');" title="{{ button_remove }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5L3.60314 16.6346C3.74323 18.1756 3.81328 18.9461 4.15838 19.5288C4.4623 20.0419 4.91229 20.4529 5.45087 20.7091C6.06242 21 6.83609 21 8.38343 21H11.6166C13.1639 21 13.9376 21 14.5491 20.7091C15.0877 20.4529 15.5377 20.0419 15.8416 19.5288C16.1867 18.9461 16.2568 18.1756 16.3969 16.6346L17.5 4.5M7.5 10V15M12.5 10V15M5 4.5L6.07865 2.61236C6.41422 2.02512 6.582 1.7315 6.81776 1.51789C7.02635 1.32889 7.27249 1.18605 7.54007 1.09871C7.84251 1 8.18068 1 8.85703 1H11.143C11.8193 1 12.1575 1 12.4599 1.09871C12.7275 1.18605 12.9737 1.32889 13.1822 1.51789C13.418 1.7315 13.5858 2.02512 13.9213 2.61236L15 4.5M5 4.5H1M5 4.5H15M15 4.5H19"/></svg></button>
             </div>
             {% for option in product.option %}
             <div class="sh-cart-option"><span>{{ option.name }}:</span> {{ option.value }}</div>
@@ -41,7 +41,7 @@
           <div class="sh-cart-info">
             <div class="sh-cart-row">
               <span class="sh-cart-name">{{ voucher.description }}</span>
-              <button type="button" class="sh-cart-remove" onclick="voucher.remove('{{ voucher.key }}');" title="{{ button_remove }}">&times;</button>
+              <button type="button" class="sh-cart-remove" onclick="voucher.remove('{{ voucher.key }}');" title="{{ button_remove }}"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4.5L3.60314 16.6346C3.74323 18.1756 3.81328 18.9461 4.15838 19.5288C4.4623 20.0419 4.91229 20.4529 5.45087 20.7091C6.06242 21 6.83609 21 8.38343 21H11.6166C13.1639 21 13.9376 21 14.5491 20.7091C15.0877 20.4529 15.5377 20.0419 15.8416 19.5288C16.1867 18.9461 16.2568 18.1756 16.3969 16.6346L17.5 4.5M7.5 10V15M12.5 10V15M5 4.5L6.07865 2.61236C6.41422 2.02512 6.582 1.7315 6.81776 1.51789C7.02635 1.32889 7.27249 1.18605 7.54007 1.09871C7.84251 1 8.18068 1 8.85703 1H11.143C11.8193 1 12.1575 1 12.4599 1.09871C12.7275 1.18605 12.9737 1.32889 13.1822 1.51789C13.418 1.7315 13.5858 2.02512 13.9213 2.61236L15 4.5M5 4.5H1M5 4.5H15M15 4.5H19"/></svg></button>
             </div>
             <div class="sh-cart-row sh-cart-bottom">
               <span></span>
