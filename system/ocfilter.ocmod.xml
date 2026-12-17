@@ -669,9 +669,9 @@
       <add position="replace"><![CDATA[
   // OCFilter start
   $loader_array = new \Twig\Loader\ArrayLoader(array($filename . '.twig' => $code));
-  $loader_filesystem = new \Twig_Loader_Filesystem(DIR_TEMPLATE);
+  $loader_filesystem = new \Twig\Loader\FilesystemLoader(DIR_TEMPLATE);
         
-  $loader = new \Twig_Loader_Chain(array($loader_array, $loader_filesystem));
+  $loader = new \Twig\Loader\ChainLoader(array($loader_array, $loader_filesystem));
   // OCFilter end
       ]]></add>
     </operation>    

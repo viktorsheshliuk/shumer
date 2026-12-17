@@ -5,7 +5,8 @@ namespace OCFilter;
 define('OCF_VERSION', '4.8.0.19.1');
 define('OCF_RELEASE_DATE', '2021-11-01');
 
-class Core extends Factory {    
+#[\AllowDynamicProperties]
+class Core extends Factory {
   private $has_started = false;  
   
   public $debug_queries = [];

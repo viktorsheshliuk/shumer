@@ -236,52 +236,13 @@ class ControllerBlogArticle extends Controller {
 			
 			$results = $this->model_blog_article->getArticleRelatedProduct($this->request->get['article_id']);
 			
-			foreach ($results as $result) {
-				if ($result['image']) {
-					$image = $this->model_tool_image->resize($result['image'], $this->config->get('configblog_image_related_width'), $this->config->get('configblog_image_related_height'));
-				} else {
-					$image = false;
-				}
-				if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
-					$price = $this->currency->format($this->tax->calculate($result['price'], $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
-				} else {
-					$price = false;
-				}
-
-				if ((float)$result['special']) {
-					$special = $this->currency->format($this->tax->calculate($result['special'], $result['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
-				} else {
-					$special = false;
-				}
-
-				if ($this->config->get('config_tax')) {
-					$tax = $this->currency->format((float)$result['special'] ? $result['special'] : $result['price'], $this->session->data['currency']);
-				} else {
-					$tax = false;
-				}
-				
-				if ($this->config->get('configblog_review_status')) {
-					$rating = (int)$result['rating'];
-				} else {
-					$rating = false;
-				}
-				
-				$data['text_tax'] = $this->language->get('text_tax');
-							
-				$data['products'][] = array(
-					'product_id' => $result['product_id'],
-					'thumb'   	 => $image,
-					'name'    	 => $result['name'],
-					'description' => utf8_substr(strip_tags(html_entity_decode($result['description'], ENT_QUOTES, 'UTF-8')), 0, $this->config->get('configblog_article_description_length')) . '..',
-					'price'   	 => $price,
-					'special' 	 => $special,
-					'rating'     => $rating,
-					'tax'        => $tax,
-					'minimum'     => $result['minimum'] > 0 ? $result['minimum'] : 1,
-					'reviews'    => sprintf($this->language->get('text_reviews'), (int)$result['reviews']),
-					'href'    	 => $this->url->link('product/product', 'product_id=' . $result['product_id']),
-				);
-			}	
+			$data['products'] = $this->load->controller('product/thumb', array(
+				'products' => $results,
+				'width' => $this->config->get('configblog_image_related_width'),
+				'height' => $this->config->get('configblog_image_related_height'),
+				'description_length' => $this->config->get('configblog_article_description_length'),
+				'review_status' => $this->config->get('configblog_review_status')
+			));	
 			
 			$data['download_status'] = $this->config->get('configblog_article_download');
 			
