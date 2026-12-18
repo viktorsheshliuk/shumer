@@ -1,6 +1,31 @@
 <h2 class="module-title">{{ heading_title }}</h2>
-<div class="row category-products products-5"> {% for product in products %}
-  <div class="product-layout col-lg-3 col-md-3 col-sm-6 col-xs-6">
-    {{ product.card }}
+<div class="product-slider" id="{{ slider_id }}">
+  <div class="swiper-container">
+    <div class="swiper-wrapper">
+      {% for product in products %}
+      <div class="swiper-slide product-layout">
+        {{ product.card }}
+      </div>
+      {% endfor %}
+    </div>
   </div>
-  {% endfor %} </div>
+  <div class="swiper-pagination"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-button-next"></div>
+</div>
+<script>
+$('#{{ slider_id }} .swiper-container').swiper({
+	slidesPerView: 5,
+	spaceBetween: 10,
+	noSwipingClass: 'pc-slides',
+	nextButton: '#{{ slider_id }} .swiper-button-next',
+	prevButton: '#{{ slider_id }} .swiper-button-prev',
+	pagination: '#{{ slider_id }} .swiper-pagination',
+	paginationClickable: true,
+	// Swiper 3: breakpoint key = max window width
+	breakpoints: {
+		1199: { slidesPerView: 3 },
+		767: { slidesPerView: 2 }
+	}
+});
+</script>

@@ -7,6 +7,12 @@ class ControllerExtensionModuleLatest extends Controller {
 
 		$this->load->model('tool/image');
 
+		$this->document->addStyle('catalog/view/javascript/jquery/swiper/css/swiper.min.css');
+		$this->document->addScript('catalog/view/javascript/jquery/swiper/js/swiper.jquery.min.js');
+
+		static $instance = 0;
+		$data['slider_id'] = 'product-slider-latest-' . $instance++;
+
 		$data['products'] = array();
 
 		$results = $this->model_catalog_product->getLatestProducts($setting['limit']);

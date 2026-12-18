@@ -7,6 +7,12 @@ class ControllerExtensionModuleFeatured extends Controller {
 
 		$this->load->model('tool/image');
 
+		$this->document->addStyle('catalog/view/javascript/jquery/swiper/css/swiper.min.css');
+		$this->document->addScript('catalog/view/javascript/jquery/swiper/js/swiper.jquery.min.js');
+
+		static $instance = 0;
+		$data['slider_id'] = 'product-slider-featured-' . $instance++;
+
 		$data['products'] = array();
 
 		if (!$setting['limit']) {

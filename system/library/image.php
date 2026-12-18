@@ -126,7 +126,10 @@ class Image {
 			} elseif ($extension == 'gif') {
 				imagegif($this->image, $file);
 			} elseif ($extension == 'webp') {
-				imagewebp($this->image, $file);
+				imagepalettetotruecolor($this->image);
+				imagealphablending($this->image, false);
+				imagesavealpha($this->image, true);
+				imagewebp($this->image, $file, 82);
 			}
 
 			imagedestroy($this->image);
