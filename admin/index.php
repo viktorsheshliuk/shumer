@@ -1,4 +1,7 @@
 <?php
+// Session lifetime in admin: 8 hours
+ini_set('session.gc_maxlifetime', 28800);
+
 // Version
 define('VERSION', '3.0.4.1');
 define('VERSION_CORE', 'ocStore');

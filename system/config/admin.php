@@ -14,6 +14,7 @@ $_['db_port']           = DB_PORT;
 
 // Session
 $_['session_autostart'] = true;
+$_['session_name']      = 'OCSESSID_ADMIN'; // separate cookie so the storefront can't shorten the admin session
 
 // Template
 $_['template_cache']    = true;
