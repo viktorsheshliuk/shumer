@@ -166,6 +166,9 @@ a {
 a:hover {
 	text-decoration: none;
 }
+a:focus:not(:focus-visible) {
+	outline: none;
+}
 legend {
 	font-size: 18px;
 	padding: 7px 0px
@@ -265,6 +268,77 @@ div.required .control-label:before {
 	padding: 0 16px;
 	background: #fff;
 	border-color: #ccc;
+}
+#search {
+	position: relative;
+}
+.sh-live {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 1050;
+	max-height: 70vh;
+	overflow-y: auto;
+	margin-top: 4px;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}
+.sh-live-title {
+	padding: 8px 14px 4px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #888;
+}
+.sh-live .sh-live-item,
+.sh-live .sh-live-item:hover,
+.sh-live .sh-live-item:focus {
+	display: flex;
+	align-items: center;
+	padding: 8px 14px;
+	color: #222;
+	text-decoration: none;
+}
+.sh-live .sh-live-item:hover,
+.sh-live .sh-live-item.active {
+	background: #f4f4f4;
+}
+.sh-live-prod img {
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	margin-right: 12px;
+	object-fit: contain;
+}
+.sh-live-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-size: 14px;
+	line-height: 1.3;
+}
+.sh-live-price {
+	flex: 0 0 auto;
+	margin-left: 12px;
+	font-size: 14px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.sh-live-price s {
+	margin-right: 4px;
+	font-weight: 400;
+	color: #999;
+}
+.sh-live .sh-live-all {
+	justify-content: center;
+	border-top: 1px solid #eee;
+	font-weight: 700;
+}
+.sh-live-empty {
+	padding: 14px;
+	color: #888;
 }
 .sh-header .sh-phone {
 	grid-area: phone;
@@ -1320,6 +1394,9 @@ footer h5 {
 	width: auto;
 	height: auto;
 	object-fit: contain;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-user-drag: none;
 }
 .pc-arrow {
 	position: absolute;
@@ -1872,3 +1949,44 @@ html[dir=rtl] .container .row:first-child  .col-sm-4, html[dir=rtl] .container .
 		display: block;
 	}
 }
+
+/* Subcategory tiles */
+.subcat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 12px;
+	margin-bottom: 25px;
+}
+.subcat-tile {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 60px;
+	padding: 10px 14px;
+	text-align: center;
+	font-weight: 500;
+	color: #333;
+	background: #f3f5f7;
+	border: 1px solid #e3e7ea;
+	border-radius: 6px;
+	transition: background .15s, color .15s, border-color .15s;
+}
+.subcat-tile:hover, .subcat-tile:focus {
+	color: #fff;
+	background: #222;
+	border-color: #222;
+	text-decoration: none;
+}
+
+/* Описание категории: свернуто / развернуто */
+.category-description__text { max-height: 9em; overflow: hidden; font-size: 16px; line-height: 1.6; }
+.category-description:not(.is-open) .category-description__text {
+	-webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+	mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.category-description.is-open .category-description__text { max-height: none; }
+.category-description__toggle {
+	display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none;
+	color: #222; font-size: 17px; font-weight: 600; cursor: pointer;
+}
+.category-description__toggle:hover { text-decoration: underline; }

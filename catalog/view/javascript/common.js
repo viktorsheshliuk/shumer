@@ -69,6 +69,125 @@ $(document).ready(function() {
 		}
 	});
 
+	/* Live search */
+	(function() {
+		var $box = $('#search');
+		var $input = $box.find('input[name=\'search\']');
+		var $list = $('<div class="sh-live" role="listbox"></div>').hide().appendTo($box);
+		var timer = null, xhr = null, active = -1, last = '';
+
+		function close() {
+			$list.hide().empty();
+			active = -1;
+		}
+
+		function items() {
+			return $list.find('a.sh-live-item');
+		}
+
+		function setActive(i) {
+			var $items = items();
+
+			if (!$items.length) return;
+
+			active = (i + $items.length) % $items.length;
+			$items.removeClass('active').eq(active).addClass('active');
+		}
+
+		function render(json) {
+			$list.empty();
+
+			if (json.categories.length) {
+				$list.append($('<div class="sh-live-title"></div>').text(json.text.categories));
+
+				$.each(json.categories, function(i, c) {
+					$list.append($('<a class="sh-live-item sh-live-cat"></a>').attr('href', c.href).html(c.name));
+				});
+			}
+
+			if (json.products.length) {
+				$list.append($('<div class="sh-live-title"></div>').text(json.text.products));
+
+				$.each(json.products, function(i, p) {
+					var $a = $('<a class="sh-live-item sh-live-prod"></a>').attr('href', p.href);
+					var $price = $('<span class="sh-live-price"></span>');
+
+					if (p.special) {
+						$price.append($('<s></s>').text(p.price)).append(' ').append($('<b></b>').text(p.special));
+					} else if (p.price) {
+						$price.text(p.price);
+					}
+
+					$a.append($('<img>').attr({src: p.image, alt: '', width: 40, height: 40}));
+					$a.append($('<span class="sh-live-name"></span>').html(p.name));
+					$a.append($price);
+					$list.append($a);
+				});
+
+				$list.append($('<a class="sh-live-item sh-live-all"></a>').attr('href', json.all_href).text(json.text.all_results));
+			}
+
+			if (!json.categories.length && !json.products.length) {
+				$list.append($('<div class="sh-live-empty"></div>').text(json.text.no_results));
+			}
+
+			active = -1;
+			$list.show();
+		}
+
+		function search(q) {
+			if (xhr) xhr.abort();
+
+			xhr = $.ajax({
+				url: $('base').attr('href') + 'index.php?route=common/search/autocomplete&q=' + encodeURIComponent(q),
+				dataType: 'json',
+				success: function(json) {
+					if ($input.val().trim() === q) render(json);
+				}
+			});
+		}
+
+		$input.attr('autocomplete', 'off').on('input', function() {
+			var q = $.trim($input.val());
+
+			clearTimeout(timer);
+
+			if (q.length < 2) {
+				if (xhr) xhr.abort();
+				last = '';
+				close();
+				return;
+			}
+
+			if (q === last) return;
+
+			last = q;
+			timer = setTimeout(function() { search(q); }, 250);
+		}).on('focus', function() {
+			if ($list.children().length) $list.show();
+		}).on('keydown', function(e) {
+			if (!$list.is(':visible')) return;
+
+			if (e.keyCode == 40) {
+				e.preventDefault();
+				setActive(active + 1);
+			} else if (e.keyCode == 38) {
+				e.preventDefault();
+				setActive(active < 0 ? -1 : active - 1);
+			} else if (e.keyCode == 27) {
+				close();
+			} else if (e.keyCode == 13 && active >= 0) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				location = items().eq(active).attr('href');
+			}
+		});
+
+		$(document).on('click', function(e) {
+			if (!$(e.target).closest('#search').length) close();
+		});
+	})();
+
 	// Mobile menu
 	function toggleMenu(open) {
 		$('body').toggleClass('sh-menu-open', open);
@@ -758,5 +877,26 @@ $(document).delegate('.agree', 'click', function(e) {
 				box.innerHTML = newBox.innerHTML;
 			})
 			.catch(function () { location.href = btn.href; });
+	});
+})();
+
+// Сворачиваемое описание категории
+(function () {
+	document.addEventListener('DOMContentLoaded', function () {
+		var box = document.querySelector('[data-collapsible]');
+		if (!box) return;
+		var text = box.querySelector('.category-description__text');
+		var btn = box.querySelector('.category-description__toggle');
+		if (!text || !btn) return;
+		// Если текст короткий — кнопка не нужна
+		if (text.scrollHeight <= text.clientHeight + 4) {
+			box.classList.add('is-open');
+			btn.hidden = true;
+			return;
+		}
+		btn.addEventListener('click', function () {
+			var open = box.classList.toggle('is-open');
+			btn.textContent = open ? btn.getAttribute('data-collapse') : btn.getAttribute('data-expand');
+		});
 	});
 })();

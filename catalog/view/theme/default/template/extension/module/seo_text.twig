@@ -1,0 +1,9 @@
+<div class="seo-text">
+  {% if heading_title %}
+  <h2>{{ heading_title }}</h2>
+  {% endif %}
+  <div class="category-description" data-collapsible>
+    <div class="category-description__text">{{ html }}</div>
+    <button type="button" class="category-description__toggle" data-expand="{{ text_expand }}" data-collapse="{{ text_collapse }}">{{ text_expand }}</button>
+  </div>
+</div>

@@ -23,4 +23,5 @@ $_['text_rating_desc']  = 'Рейтинг (за зменшенням)';
 $_['text_model_asc']    = 'Модель (А - Я)';
 $_['text_model_desc']   = 'Модель (Я - А)';
 $_['text_limit']        = 'Показати:';
-$_['text_benefits']     = 'Переваги:';
+$_['text_benefits']     = 'Переваги:';$_['text_expand']       = 'Розгорнути';
+$_['text_collapse']     = 'Згорнути';

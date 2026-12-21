@@ -12,6 +12,26 @@ class ModelCatalogCategory extends Model {
 		return $query->rows;
 	}
 
+	public function getCategoriesByName($name, $limit = 3) {
+		$words = explode(' ', trim(preg_replace('/\s+/', ' ', $name)));
+
+		$implode = array();
+
+		foreach ($words as $word) {
+			if ($word !== '') {
+				$implode[] = "cd.name LIKE '%" . $this->db->escape($word) . "%'";
+			}
+		}
+
+		if (!$implode) {
+			return array();
+		}
+
+		$query = $this->db->query("SELECT c.category_id, c.parent_id, cd.name FROM " . DB_PREFIX . "category c LEFT JOIN " . DB_PREFIX . "category_description cd ON (c.category_id = cd.category_id) LEFT JOIN " . DB_PREFIX . "category_to_store c2s ON (c.category_id = c2s.category_id) WHERE " . implode(' AND ', $implode) . " AND cd.language_id = '" . (int)$this->config->get('config_language_id') . "' AND c2s.store_id = '" . (int)$this->config->get('config_store_id') . "' AND c.status = '1' ORDER BY (cd.name LIKE '" . $this->db->escape(trim($name)) . "%') DESC, c.sort_order, LCASE(cd.name) LIMIT " . (int)$limit);
+
+		return $query->rows;
+	}
+
 	public function getCategoryFilters($category_id) {
 		$implode = array();
 
