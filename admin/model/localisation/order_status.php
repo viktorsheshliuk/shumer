@@ -3,9 +3,9 @@ class ModelLocalisationOrderStatus extends Model {
 	public function addOrderStatus($data) {
 		foreach ($data['order_status'] as $language_id => $value) {
 			if (isset($order_status_id)) {
-				$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET order_status_id = '" . (int)$order_status_id . "', language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "'");
+				$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET order_status_id = '" . (int)$order_status_id . "', language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "', b_color = '" . $this->db->escape(isset($data['b_color']) ? ltrim($data['b_color'], '#') : '') . "', t_color = '" . $this->db->escape(isset($data['t_color']) ? ltrim($data['t_color'], '#') : '') . "', s_color = '" . (int)(isset($data['s_color']) ? $data['s_color'] : 0) . "'");
 			} else {
-				$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "'");
+				$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "', b_color = '" . $this->db->escape(isset($data['b_color']) ? ltrim($data['b_color'], '#') : '') . "', t_color = '" . $this->db->escape(isset($data['t_color']) ? ltrim($data['t_color'], '#') : '') . "', s_color = '" . (int)(isset($data['s_color']) ? $data['s_color'] : 0) . "'");
 
 				$order_status_id = $this->db->getLastId();
 			}
@@ -20,7 +20,7 @@ class ModelLocalisationOrderStatus extends Model {
 		$this->db->query("DELETE FROM " . DB_PREFIX . "order_status WHERE order_status_id = '" . (int)$order_status_id . "'");
 
 		foreach ($data['order_status'] as $language_id => $value) {
-			$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET order_status_id = '" . (int)$order_status_id . "', language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "'");
+			$this->db->query("INSERT INTO " . DB_PREFIX . "order_status SET order_status_id = '" . (int)$order_status_id . "', language_id = '" . (int)$language_id . "', name = '" . $this->db->escape($value['name']) . "', b_color = '" . $this->db->escape(isset($data['b_color']) ? ltrim($data['b_color'], '#') : '') . "', t_color = '" . $this->db->escape(isset($data['t_color']) ? ltrim($data['t_color'], '#') : '') . "', s_color = '" . (int)(isset($data['s_color']) ? $data['s_color'] : 0) . "'");
 		}
 
 		$this->cache->delete('order_status');

@@ -7,6 +7,11 @@ class ControllerInformationContact extends Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
+		// Honeypot: бот заповнив приховане поле — імітуємо успіх, нічого не відправляємо
+		if ($this->request->server['REQUEST_METHOD'] == 'POST' && !empty($this->request->post['hp_field'])) {
+			$this->response->redirect($this->url->link('information/contact/success'));
+		}
+
 		if (($this->request->server['REQUEST_METHOD'] == 'POST') && $this->validate()) {
 			$mail = new Mail($this->config->get('config_mail_engine'));
 			$mail->parameter = $this->config->get('config_mail_parameter');
@@ -23,6 +28,8 @@ class ControllerInformationContact extends Controller {
 			$mail->setSubject(html_entity_decode(sprintf($this->language->get('email_subject'), $this->request->post['name']), ENT_QUOTES, 'UTF-8'));
 			$mail->setText($this->request->post['enquiry']);
 			$mail->send();
+
+			unset($this->session->data['contact_ts']); // одна відправка на одне відкриття форми
 
 			$this->response->redirect($this->url->link('information/contact/success'));
 		}
@@ -58,6 +65,11 @@ class ControllerInformationContact extends Controller {
 		}
 
 		$data['button_submit'] = $this->language->get('button_submit');
+
+		// Мітка часу показу форми (для перевірки швидкості відправки)
+		if (empty($this->session->data['contact_ts'])) {
+			$this->session->data['contact_ts'] = time();
+		}
 
 		$data['action'] = $this->url->link('information/contact', '', true);
 
@@ -142,16 +154,27 @@ class ControllerInformationContact extends Controller {
 	}
 
 	protected function validate() {
-		if ((utf8_strlen($this->request->post['name']) < 3) || (utf8_strlen($this->request->post['name']) > 32)) {
+		$name = isset($this->request->post['name']) ? $this->request->post['name'] : '';
+		$email = isset($this->request->post['email']) ? $this->request->post['email'] : '';
+		$enquiry = isset($this->request->post['enquiry']) ? $this->request->post['enquiry'] : '';
+
+		if ((utf8_strlen($name) < 3) || (utf8_strlen($name) > 32)) {
 			$this->error['name'] = $this->language->get('error_name');
 		}
 
-		if (!filter_var($this->request->post['email'], FILTER_VALIDATE_EMAIL)) {
+		if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 			$this->error['email'] = $this->language->get('error_email');
 		}
 
-		if ((utf8_strlen($this->request->post['enquiry']) < 10) || (utf8_strlen($this->request->post['enquiry']) > 3000)) {
+		if ((utf8_strlen($enquiry) < 10) || (utf8_strlen($enquiry) > 3000)) {
 			$this->error['enquiry'] = $this->language->get('error_enquiry');
+		}
+
+		// Форма відправлена надто швидко або без відкриття сторінки — схоже на бота
+		$started = isset($this->session->data['contact_ts']) ? (int)$this->session->data['contact_ts'] : 0;
+
+		if (!$started || (time() - $started) < 4) {
+			$this->error['enquiry'] = $this->language->get('error_antibot');
 		}
 
 		// Captcha

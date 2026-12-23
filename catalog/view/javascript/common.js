@@ -561,6 +561,26 @@ var wishlist = {
 		$('#wishlist-total .sh-wishlist-count').toggleClass('hidden', !count);
 		$('#wishlist-total').attr('title', total);
 	},
+	// floating notice, same markup/look as prNotify() in the checkout (#sc-notify)
+	'notify': function(html) {
+		var $box = $('#sc-notify');
+
+		if (!$box.length) {
+			$box = $('<div id="sc-notify"></div>').appendTo('body');
+		}
+
+		var $item = $('<div class="sc-notify-item sc-notify-success"></div>').html(html).appendTo($box);
+
+		setTimeout(function() {
+			$item.fadeOut(300, function() { $item.remove(); });
+		}, 5000);
+
+		$item.on('click', function(e) {
+			if (!$(e.target).closest('a').length) {
+				$item.remove();
+			}
+		});
+	},
 	// heart on a product card: add / remove without alert and without scrolling
 	'toggle': function(btn, product_id) {
 		var $cards = $('.pc-wish[data-product-id="' + product_id + '"]');
@@ -587,6 +607,10 @@ var wishlist = {
 				}
 
 				wishlist.updateCount(json['total']);
+
+				if (json['success']) {
+					wishlist.notify(json['success']);
+				}
 			},
 			error: function() {
 				$cards.toggleClass('is-active', !adding);

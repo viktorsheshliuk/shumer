@@ -1,7 +1,7 @@
 <div class="slideshow swiper-viewport">
   <div id="slideshow{{ module }}" class="swiper-container">
     <div class="swiper-wrapper"> {% for banner in banners %}
-      <div class="swiper-slide text-center">{% if banner.link %}<a href="{{ banner.link }}"><img src="{{ banner.image }}" alt="{{ banner.title }}" class="img-responsive" /></a>{% else %}<img src="{{ banner.image }}" alt="{{ banner.title }}" class="img-responsive" />{% endif %}</div>
+      <div class="swiper-slide text-center">{% if banner.link %}<a href="{{ banner.link }}"><picture>{% if banner.image_mobile %}<source media="(max-width: 767px)" srcset="{{ banner.image_mobile }}">{% endif %}<img src="{{ banner.image }}" alt="{{ banner.title }}" class="img-responsive" /></picture></a>{% else %}<picture>{% if banner.image_mobile %}<source media="(max-width: 767px)" srcset="{{ banner.image_mobile }}">{% endif %}<img src="{{ banner.image }}" alt="{{ banner.title }}" class="img-responsive" /></picture>{% endif %}</div>
       {% endfor %} </div>
   </div>
   <div class="swiper-pagination slideshow{{ module }}"></div>
@@ -19,7 +19,7 @@ $('#slideshow{{ module }}').swiper({
 	nextButton: '.slideshow .swiper-button-next',
     prevButton: '.slideshow .swiper-button-prev',
     spaceBetween: 30,
-	autoplay: 2500,
+	autoplay: 7500,
     autoplayDisableOnInteraction: true,
 	loop: true
 });

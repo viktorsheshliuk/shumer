@@ -85,6 +85,8 @@ class ControllerSaleOrder extends Controller {
 	}
 			
 	protected function getList() {
+		$this->document->addScript('view/javascript/jquery/jquery.jeditable.mini.js');
+
 		if (isset($this->request->get['filter_order_id'])) {
 			$filter_order_id = $this->request->get['filter_order_id'];
 		} else {
@@ -229,6 +231,7 @@ class ControllerSaleOrder extends Controller {
 				'order_id'      => $result['order_id'],
 				'customer'      => $result['customer'],
 				'order_status'  => $result['order_status'] ? $result['order_status'] : $this->language->get('text_missing'),
+				'color'         => explode(' ', (string)$result['color']),
 				'total'         => $this->currency->format($result['total'], $result['currency_code'], $result['currency_value']),
 				'date_added'    => date($this->language->get('date_format_short'), strtotime($result['date_added'])),
 				'date_modified' => date($this->language->get('date_format_short'), strtotime($result['date_modified'])),
@@ -369,6 +372,14 @@ class ControllerSaleOrder extends Controller {
 		$this->load->model('localisation/order_status');
 
 		$data['order_statuses'] = $this->model_localisation_order_status->getOrderStatuses();
+
+		$status_array = array();
+
+		foreach ($data['order_statuses'] as $order_status) {
+			$status_array[$order_status['order_status_id']] = $order_status['name'];
+		}
+
+		$data['status_json'] = json_encode($status_array);
 
 		// API login
 		$data['catalog'] = $this->request->server['HTTPS'] ? HTTPS_CATALOG : HTTP_CATALOG;

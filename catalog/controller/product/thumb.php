@@ -46,7 +46,7 @@ class ControllerProductThumb extends Controller {
 		$extra_images = $this->model_catalog_product_card->getProductImagesBatch($ids, 3);
 		$attributes = $this->model_catalog_product_card->getProductAttributesBatch($ids, 6);
 
-		// товари, вже додані в закладки
+		// товари, вже додані до списку бажаних
 		$wishlist = array();
 
 		if ($this->customer->isLogged()) {

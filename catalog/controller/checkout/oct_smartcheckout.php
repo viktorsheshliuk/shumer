@@ -671,9 +671,7 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
     
             $information_info = $this->model_catalog_information->getInformation($this->config->get('config_checkout_id'));
     
-            if ($information_info && !isset($this->request->post['agree'])) {
-                $json['error']['warning_agree'] = sprintf($this->language->get('error_agree'), $information_info['title']);
-            }
+            // Згода неявна: клієнт погоджується, оформлюючи замовлення (без чекбокса).
         }
 
         return $json;
@@ -2464,6 +2462,22 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                     'text'  => $this->currency->format($t['value'], $this->session->data['currency'])
                 ];
             }
+        }
+
+        // Если «Сума» и «Разом» совпадают — показываем только «Разом»
+        $subTotalKey = null;
+        $totalKeyView = null;
+        foreach ($data['totals'] as $k => $t) {
+            if ($t['code'] === 'sub_total') {
+                $subTotalKey = $k;
+            } elseif ($t['code'] === 'total') {
+                $totalKeyView = $k;
+            }
+        }
+        if ($subTotalKey !== null && $totalKeyView !== null
+            && round($data['totals'][$subTotalKey]['value'], 2) === round($data['totals'][$totalKeyView]['value'], 2)) {
+            unset($data['totals'][$subTotalKey]);
+            $data['totals'] = array_values($data['totals']);
         }
 
         $data['continue'] = $this->url->link('common/home');

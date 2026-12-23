@@ -1,0 +1,286 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-module" data-toggle="tooltip" title="Зберегти" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="Скасувати" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }} <small id="save-status" class="text-muted"></small></h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success"><i class="fa fa-check-circle"></i> {{ success }}</div>{% endif %}
+
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-module" class="form-horizontal">
+      <div class="panel panel-default">
+        <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-pencil"></i> Шаблони</h3></div>
+        <div class="panel-body">
+          <p class="text-muted">Змінні (клік вставляє в активне поле):
+            {% for v in ['[name]', '[model]', '[ціна]', '[manufacturer]', '[author]', '[category]', '[isbn]', '[sku]'] %}
+            <a href="#" class="label label-info seo-var">{{ v }}</a>
+            {% endfor %}
+          </p>
+          <ul class="nav nav-tabs">
+            {% for language in languages %}
+            <li{% if loop.first %} class="active"{% endif %}><a href="#lang-{{ language.language_id }}" data-toggle="tab">{{ language.name }}</a></li>
+            {% endfor %}
+          </ul>
+          <div class="tab-content" style="padding-top:15px">
+            {% for language in languages %}
+            <div class="tab-pane{% if loop.first %} active{% endif %}" id="lang-{{ language.language_id }}">
+              {% set lid = language.language_id %}
+              {% set examples = {'meta_title': '[name] [model] | Shumer Craft', 'meta_h1': '[name]', 'meta_description': '[name] [model] купити в Shumer Craft за ціною [ціна] грн. Швидка доставка по Україні.', 'meta_keyword': '[name], [model], Shumer Craft'} %}
+              {% set labels = {'meta_title': 'Meta Title', 'meta_h1': 'Meta H1', 'meta_description': 'Meta Description', 'meta_keyword': 'Meta Keywords'} %}
+              {% for field in fields %}
+              <div class="form-group">
+                <label class="col-sm-2 control-label">{{ labels[field] }}</label>
+                <div class="col-sm-10">
+                  {% if field == 'meta_description' %}
+                  <textarea name="templates[{{ lid }}][{{ field }}]" rows="3" placeholder="{{ examples[field]|escape('html_attr') }}" class="form-control seo-field">{{ templates[lid][field]|escape }}</textarea>
+                  {% else %}
+                  <input type="text" name="templates[{{ lid }}][{{ field }}]" value="{{ templates[lid][field]|escape('html_attr') }}" placeholder="{{ examples[field]|escape('html_attr') }}" class="form-control seo-field" />
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-sitemap"></i> Категорії (лише товари, прив'язані до них напряму)</h3></div>
+        <div class="panel-body">
+          <div class="form-inline" style="margin-bottom:10px">
+            <input type="text" id="cat-filter" class="form-control" placeholder="Пошук категорії..." style="width:300px" />
+            <a href="#" id="cat-all" class="btn btn-default btn-sm">Обрати всі</a>
+            <a href="#" id="cat-none" class="btn btn-default btn-sm">Зняти всі</a>
+            <a href="#" id="cat-collapse" class="btn btn-default btn-sm"><i class="fa fa-minus-square-o"></i> Згорнути все</a>
+            <a href="#" id="cat-expand" class="btn btn-default btn-sm"><i class="fa fa-plus-square-o"></i> Розгорнути все</a>
+            <span class="text-muted">Обрано: <b id="cat-count">0</b></span>
+          </div>
+          <div class="well well-sm" id="cat-tree" style="max-height:450px;overflow:auto">
+            {% for category in categories %}
+            <div class="cat-row{% if category.level == 0 %} cat-root{% endif %}" data-id="{{ category.category_id }}" data-parent="{{ category.parent_id }}" data-level="{{ category.level }}" style="padding:3px 0 3px {{ category.level * 28 + 5 }}px;{% if category.level == 0 %}background:#eef2f6;font-weight:bold;margin-top:3px;{% endif %}">
+              {% if category.has_children %}
+              <a href="#" class="cat-toggle" title="Згорнути/розгорнути" style="display:inline-block;width:16px"><i class="fa fa-caret-down"></i></a>
+              {% else %}
+              <span style="display:inline-block;width:16px"></span>
+              {% endif %}
+              <label style="font-weight:inherit;margin:0;cursor:pointer" title="{{ category.name|striptags|replace({'&nbsp;': ' ', '&gt;': '>'}) }}">
+                <input type="checkbox" name="categories[]" value="{{ category.category_id }}"{% if category.category_id in selected_categories %} checked{% endif %} />
+                {% if category.level > 0 %}<i class="fa fa-level-up fa-rotate-90 text-muted"></i>{% else %}<i class="fa fa-folder-o"></i>{% endif %}
+                <span class="cat-name">{{ category.short_name }}</span>
+              </label>
+              {% if category.has_children %}
+              <span style="font-weight:normal;margin-left:10px;font-size:12px">
+                <a href="#" class="cat-branch" data-on="1">+гілка</a> / <a href="#" class="cat-branch" data-on="0">&minus;гілка</a>
+              </span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading"><h3 class="panel-title"><i class="fa fa-play"></i> Запуск</h3></div>
+        <div class="panel-body">
+          <div class="radio"><label><input type="radio" name="mode" value="empty"{% if mode == 'empty' %} checked{% endif %} /> Заповнити лише порожні поля</label></div>
+          <div class="radio"><label><input type="radio" name="mode" value="all"{% if mode == 'all' %} checked{% endif %} /> Заповнити всі (перезаписати наявні)</label></div>
+          <p class="text-muted">Форма застосовується як є, навіть без збереження. Зберегти шаблони — кнопка вгорі.</p>
+          <button type="button" id="btn-preview" class="btn btn-info"><i class="fa fa-eye"></i> Попередній перегляд</button>
+          <button type="button" id="btn-dry" class="btn btn-warning"><i class="fa fa-flask"></i> Пробний прогін (без запису)</button>
+          <button type="button" id="btn-run" class="btn btn-danger"><i class="fa fa-play"></i> Запустити</button>
+          <button type="button" id="btn-stop" class="btn btn-default" style="display:none"><i class="fa fa-stop"></i> Зупинити</button>
+
+          <div id="progress-wrap" style="display:none;margin-top:20px">
+            <div class="progress"><div id="progress-bar" class="progress-bar progress-bar-striped active" style="width:0%">0%</div></div>
+            <p id="counters"></p>
+            <pre id="log" style="max-height:300px;overflow:auto"></pre>
+            <div id="summary"></div>
+          </div>
+          <div id="preview-box" style="margin-top:15px"></div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="text/javascript"><!--
+var processUrl = '{{ process_url }}';
+var saveUrl = '{{ save_url }}';
+var dirty = false, saveTimer = null, saving = null;
+
+function setStatus(t, cls) { $('#save-status').attr('class', cls).text(t); }
+function saveNow() {
+  clearTimeout(saveTimer);
+  if (!dirty && !saving) { return $.Deferred().resolve().promise(); }
+  if (saving) { return saving; }
+  setStatus('Збереження...', 'text-muted');
+  saving = $.ajax({ url: saveUrl, type: 'post', dataType: 'json', data: $('#form-module').serialize() }).done(function (j) {
+    if (j.success) { dirty = false; var d = new Date(); setStatus('Збережено о ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), 'text-success'); }
+    else { setStatus('Помилка збереження: ' + (j.error || ''), 'text-danger'); }
+  }).fail(function () { setStatus('Помилка збереження', 'text-danger'); }).always(function () {
+    saving = null;
+    if (dirty) { scheduleSave(); }
+  });
+  return saving;
+}
+function scheduleSave() { dirty = true; setStatus('Не збережено', 'text-warning'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1000); }
+$('#form-module').on('input change', 'input, textarea', scheduleSave);
+$('.seo-var').on('click', scheduleSave);
+$('#cat-all, #cat-none').on('click', scheduleSave);
+$(window).on('beforeunload', function () { if (dirty) { return 'Є незбережені зміни'; } });
+$('#form-module').on('submit', function () { dirty = false; });
+var $last = null, stopFlag = false, running = false;
+
+$(document).on('focus', '.seo-field', function () { $last = $(this); });
+$('.seo-var').on('click', function (e) {
+  e.preventDefault();
+  if (!$last) { return; }
+  var el = $last[0], v = $(this).text(), s = el.selectionStart || 0, en = el.selectionEnd || 0;
+  el.value = el.value.substring(0, s) + v + el.value.substring(en);
+  el.focus(); el.selectionStart = el.selectionEnd = s + v.length;
+});
+
+function updateCount() { $('#cat-count').text($('input[name="categories[]"]:checked').length); }
+$('input[name="categories[]"]').on('change', updateCount); updateCount();
+// --- дерево категорій ---
+var $rows = $('#cat-tree .cat-row'), collapsed = {};
+function descendants($row) {
+  var lvl = +$row.data('level'), res = [];
+  $row.nextAll('.cat-row').each(function () {
+    if (+$(this).data('level') <= lvl) { return false; }
+    res.push(this);
+  });
+  return $(res);
+}
+function refreshTree() {
+  var q = $.trim($('#cat-filter').val()).toLowerCase();
+  var show = {};
+  if (q) {
+    $rows.each(function () {
+      if ($(this).find('.cat-name').text().toLowerCase().indexOf(q) !== -1) {
+        var $r = $(this);
+        show[$r.data('id')] = true;
+        var pid = $r.data('parent');
+        while (pid) { show[pid] = true; var $p = $rows.filter('[data-id="' + pid + '"]'); pid = $p.length ? $p.data('parent') : 0; }
+      }
+    });
+  }
+  var hideLvl = null;
+  $rows.each(function () {
+    var $r = $(this), lvl = +$r.data('level'), vis = true;
+    if (hideLvl !== null && lvl > hideLvl) { vis = false; } else { hideLvl = null; }
+    if (q) { vis = !!show[$r.data('id')]; }
+    else if (vis && collapsed[$r.data('id')]) { hideLvl = lvl; }
+    $r.toggle(vis);
+    $r.find('.cat-toggle i').attr('class', collapsed[$r.data('id')] ? 'fa fa-caret-right' : 'fa fa-caret-down');
+  });
+}
+$('#cat-tree').on('click', '.cat-toggle', function (e) {
+  e.preventDefault();
+  var id = $(this).closest('.cat-row').data('id');
+  collapsed[id] = !collapsed[id];
+  refreshTree();
+});
+$('#cat-tree').on('click', '.cat-branch', function (e) {
+  e.preventDefault();
+  var $row = $(this).closest('.cat-row'), on = $(this).data('on') == 1;
+  $row.find('input').prop('checked', on);
+  descendants($row).find('input').prop('checked', on);
+  updateCount(); scheduleSave();
+});
+$('#cat-collapse').on('click', function (e) { e.preventDefault(); $rows.each(function () { if ($(this).find('.cat-toggle').length) { collapsed[$(this).data('id')] = true; } }); refreshTree(); });
+$('#cat-expand').on('click', function (e) { e.preventDefault(); collapsed = {}; refreshTree(); });
+$('#cat-all').on('click', function (e) { e.preventDefault(); $rows.filter(':visible').find('input').prop('checked', true); updateCount(); });
+$('#cat-none').on('click', function (e) { e.preventDefault(); $rows.filter(':visible').find('input').prop('checked', false); updateCount(); });
+$('#cat-filter').on('input', refreshTree);
+
+function esc(s) { return $('<div>').text(s).html(); }
+function logLine(t, cls) {
+  var $l = $('#log'); $l.append('<div' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(t) + '</div>'); $l.scrollTop($l[0].scrollHeight);
+}
+function call(extra) {
+  return $.ajax({ url: processUrl, type: 'post', dataType: 'json', data: $('#form-module').serialize() + '&' + $.param(extra) });
+}
+
+$('#btn-preview').on('click', function () { saveNow().always(doPreview); });
+function doPreview() {
+  var $b = $('#preview-box').html('Завантаження...');
+  call({ step: 'preview' }).done(function (j) {
+    if (j.error) { $b.html('<div class="alert alert-danger">' + esc(j.error) + '</div>'); return; }
+    var h = '';
+    $.each(j.items, function (i, it) {
+      h += '<div class="well well-sm"><b>#' + it.product_id + ' (мова ' + it.language_id + ') ' + it.name + '</b><table class="table table-condensed" style="margin:5px 0 0">';
+      $.each(it.fields, function (f, v) { h += '<tr><td style="width:160px">' + f + '</td><td>' + (v ? v : '<i class="text-muted">— порожньо, не змінюється —</i>') + '</td></tr>'; });
+      h += '</table></div>';
+    });
+    $b.html(h || 'Немає товарів');
+  }).fail(function (x) { $b.html('<div class="alert alert-danger">Помилка запиту: ' + x.status + '</div>'); });
+}
+
+function run(dry) {
+  if (running) { return; }
+  $('#progress-wrap').show(); $('#log').empty(); $('#summary').empty(); $('#preview-box').empty();
+  call({ step: 'count' }).done(function (j) {
+    if (j.error) { $('#summary').html('<div class="alert alert-danger">' + esc(j.error) + '</div>'); return; }
+    var total = j.total;
+    if (!total) { $('#summary').html('<div class="alert alert-warning">В обраних категоріях немає товарів.</div>'); return; }
+    var mode = $('input[name=mode]:checked').val() == 'all' ? 'ЗАПОВНИТИ ВСІ (перезапис)' : 'лише порожні';
+    if (!dry && !confirm('Буде оброблено товарів: ' + total + '\nРежим: ' + mode + '\nПродовжити?')) { return; }
+    logLine((dry ? '[ПРОБНИЙ ПРОГІН] ' : '') + 'Товарів до обробки: ' + total + ', режим: ' + mode);
+    start(total, dry);
+  }).fail(function (x) { $('#summary').html('<div class="alert alert-danger">Помилка запиту: ' + x.status + '</div>'); });
+}
+
+function start(total, dry) {
+  running = true; stopFlag = false;
+  $('#btn-run,#btn-dry,#btn-preview').prop('disabled', true); $('#btn-stop').show();
+  var st = { processed: 0, updated: 0, skipped: 0, errors: [], batch: 0, retry: 0 };
+  var batches = Math.ceil(total / 200);
+
+  function show() {
+    var p = Math.min(100, Math.round(st.processed / total * 100));
+    $('#progress-bar').css('width', p + '%').text(p + '%');
+    $('#counters').html('Оброблено: <b>' + st.processed + '</b> / ' + total + ' &nbsp; Оновлено: <b class="text-success">' + st.updated + '</b> &nbsp; Пропущено: <b>' + st.skipped + '</b> &nbsp; Помилок: <b class="text-danger">' + st.errors.length + '</b>');
+  }
+  function finish(msg, cls) {
+    running = false; $('#btn-run,#btn-dry,#btn-preview').prop('disabled', false); $('#btn-stop').hide();
+    $('#progress-bar').removeClass('active');
+    var c = st.errors.length ? 'danger' : cls;
+    $('#summary').html('<div class="alert alert-' + c + '">' + esc(msg) + ' Оброблено: ' + st.processed + ', оновлено: ' + st.updated + ', пропущено: ' + st.skipped + ', помилок: ' + st.errors.length + '.</div>' + (st.errors.length ? '<textarea class="form-control" rows="6" readonly>' + esc(st.errors.join('\n')) + '</textarea>' : ''));
+  }
+  function step(lastId) {
+    if (stopFlag) { finish('Зупинено користувачем (останній product_id ' + lastId + ').', 'warning'); return; }
+    call({ step: 'run', dry: dry ? 1 : 0, last_id: lastId }).done(function (j) {
+      if (j.error) { logLine('Помилка: ' + j.error, 'text-danger'); finish('Зупинено через помилку.', 'danger'); return; }
+      st.retry = 0; st.batch++;
+      st.processed += j.processed; st.updated += j.updated; st.skipped += j.skipped;
+      $.each(j.errors, function (i, e) { st.errors.push(e); logLine('ПОМИЛКА ' + e, 'text-danger'); });
+      logLine('Пакет ' + st.batch + '/' + batches + ': оброблено ' + j.processed + ', оновлено ' + j.updated + ', пропущено ' + j.skipped + (j.errors.length ? ', помилок ' + j.errors.length : ''));
+      show();
+      if (j.done) { finish(dry ? 'Пробний прогін завершено (дані не змінювались).' : 'Готово.', 'success'); } else { step(j.last_id); }
+    }).fail(function (x) {
+      if (st.retry < 1) { st.retry++; logLine('Збій запиту (' + x.status + '), повтор пакета...', 'text-warning'); step(lastId); return; }
+      logLine('Збій запиту (' + x.status + '). Зупинено на product_id ' + lastId + '. Повторний запуск у режимі «лише порожні» продовжить роботу.', 'text-danger');
+      finish('Зупинено через помилку.', 'danger');
+    });
+  }
+  show(); step(0);
+}
+
+$('#btn-run').on('click', function () { saveNow().always(function () { run(false); }); });
+$('#btn-dry').on('click', function () { saveNow().always(function () { run(true); }); });
+$('#btn-stop').on('click', function () { stopFlag = true; });
+//--></script>
+{{ footer }}

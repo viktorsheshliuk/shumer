@@ -348,11 +348,21 @@ class ControllerDesignBanner extends Controller {
 					$thumb = 'no_image.png';
 				}
 
+				if (!empty($banner_image['image_mobile']) && is_file(DIR_IMAGE . $banner_image['image_mobile'])) {
+					$image_mobile = $banner_image['image_mobile'];
+					$thumb_mobile = $banner_image['image_mobile'];
+				} else {
+					$image_mobile = '';
+					$thumb_mobile = 'no_image.png';
+				}
+
 				$data['banner_images'][$key][] = array(
 					'title'      => $banner_image['title'],
 					'link'       => $banner_image['link'],
 					'image'      => $image,
 					'thumb'      => $this->model_tool_image->resize($thumb, 100, 100),
+					'image_mobile' => $image_mobile,
+					'thumb_mobile' => $this->model_tool_image->resize($thumb_mobile, 100, 100),
 					'sort_order' => $banner_image['sort_order']
 				);
 			}
@@ -379,7 +389,7 @@ class ControllerDesignBanner extends Controller {
 		if (isset($this->request->post['banner_image'])) {
 			foreach ($this->request->post['banner_image'] as $language_id => $value) {
 				foreach ($value as $banner_image_id => $banner_image) {
-					if ((utf8_strlen($banner_image['title']) < 2) || (utf8_strlen($banner_image['title']) > 64)) {
+					if (utf8_strlen($banner_image['title']) > 64) {
 						$this->error['banner_image'][$language_id][$banner_image_id] = $this->language->get('error_title');
 					}
 				}

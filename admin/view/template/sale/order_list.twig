@@ -109,7 +109,11 @@
                 
                 {% if orders %}
                 {% for order in orders %}
+                {% if order.color[1] is defined and order.color[2] is defined and order.color[2] == '1' and order.color[0] %}
+                <tr style="background-color: #{{ order.color[0] }}; color: #{{ order.color[1] }}">
+                {% else %}
                 <tr>
+                {% endif %}
                   <td class="text-center"> {% if order.order_id in selected %}
                     <input type="checkbox" name="selected[]" value="{{ order.order_id }}" checked="checked" />
                     {% else %}
@@ -118,7 +122,11 @@
                     <input type="hidden" name="shipping_code[]" value="{{ order.shipping_code }}" /></td>
                   <td class="text-right">{{ order.order_id }}</td>
                   <td class="text-left">{{ order.customer }}</td>
-                  <td class="text-left">{{ order.order_status }}</td>
+                  {% if order.color[1] is defined and order.color[0] and order.color[2] != '1' %}
+                  <td class="text-left" style="background-color: #{{ order.color[0] }}; color: #{{ order.color[1] }}"><span class="editable" style="cursor:pointer;" id="{{ order.order_id }}">{{ order.order_status }}</span></td>
+                  {% else %}
+                  <td class="text-left"><span class="editable" style="cursor:pointer;" id="{{ order.order_id }}">{{ order.order_status }}</span></td>
+                  {% endif %}
                   <td class="text-right">{{ order.total }}</td>
                   <td class="text-left">{{ order.date_added }}</td>
                   <td class="text-left">{{ order.date_modified }}</td>
@@ -289,4 +297,45 @@ $('#filter-order').on('keydown', function(e) {
   }
 });
 //--></script></div>
+{% if api_token %}
+<style>
+span.editable select option { color: #000; }
+</style>
+<script type="text/javascript"><!--
+$(document).ready(function() {
+  $('.editable').editable(function(value, settings) {
+    var order_id = this.id;
+    var text_value = this.revert;
+
+    $.ajax({
+      url: '{{ catalog }}index.php?route=api/order/history&api_token={{ api_token }}&order_id=' + order_id,
+      type: 'post',
+      dataType: 'json',
+      async: false,
+      data: 'order_status_id=' + encodeURIComponent(value) + '&notify=0&append=0&override=0&comment=',
+      success: function(json) {
+        if (json['error']) {
+          alert(json['error']);
+        }
+
+        if (json['success']) {
+          text_value = settings.data[value];
+          location.reload();
+        }
+      },
+      error: function(xhr, ajaxOptions, thrownError) {
+        alert(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+      }
+    });
+
+    return text_value;
+  }, {
+    data: {{ status_json|raw }},
+    type: 'select',
+    style: 'color: #000',
+    submit: 'OK'
+  });
+});
+//--></script>
+{% endif %}
 {{ footer }} 

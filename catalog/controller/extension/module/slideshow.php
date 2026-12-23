@@ -16,10 +16,17 @@ class ControllerExtensionModuleSlideshow extends Controller {
 
 		foreach ($results as $result) {
 			if (is_file(DIR_IMAGE . $result['image'])) {
+				$image_mobile = '';
+
+				if (!empty($result['image_mobile']) && is_file(DIR_IMAGE . $result['image_mobile'])) {
+					$image_mobile = $this->model_tool_image->resize($result['image_mobile'], 768, 768);
+				}
+
 				$data['banners'][] = array(
 					'title' => $result['title'],
 					'link'  => $result['link'],
-					'image' => $this->model_tool_image->resize($result['image'], $setting['width'], $setting['height'])
+					'image' => $this->model_tool_image->resize($result['image'], $setting['width'], $setting['height']),
+					'image_mobile' => $image_mobile
 				);
 			}
 		}

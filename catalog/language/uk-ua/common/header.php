@@ -2,7 +2,7 @@
 
 // Text
 $_['text_home']          = 'Головна';
-$_['text_wishlist']      = 'Закладки (%s)';
+$_['text_wishlist']      = 'Список бажаних товарів (%s)';
 $_['text_shopping_cart'] = 'Кошик';
 $_['text_category']      = 'Категорії';
 $_['text_account']       = 'Особистий кабінет';
@@ -17,4 +17,4 @@ $_['text_search']        = 'Пошук';
 $_['text_slogan']        = 'Оптовий та роздрібний продаж снеків';
 $_['text_menu']          = 'Меню';
 $_['text_close']         = 'Закрити';
-$_['text_wishlist_short'] = 'Закладки';
+$_['text_wishlist_short'] = 'Список бажаних товарів';

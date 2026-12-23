@@ -4,11 +4,7 @@
 
 class ControllerAccountWishList extends Controller {
 	public function index() {
-		if (!$this->customer->isLogged()) {
-			$this->session->data['redirect'] = $this->url->link('account/wishlist', '', true);
-
-			$this->response->redirect($this->url->link('account/login', '', true));
-		}
+		$logged = $this->customer->isLogged();
 
 		$this->load->language('account/wishlist');
 
@@ -20,7 +16,11 @@ class ControllerAccountWishList extends Controller {
 
 		if (isset($this->request->get['remove'])) {
 			// Remove Wishlist
-			$this->model_account_wishlist->deleteWishlist($this->request->get['remove']);
+			if ($logged) {
+				$this->model_account_wishlist->deleteWishlist($this->request->get['remove']);
+			} else {
+				$this->removeFromSession((int)$this->request->get['remove']);
+			}
 
 			$this->session->data['success'] = $this->language->get('text_remove');
 
@@ -37,10 +37,12 @@ class ControllerAccountWishList extends Controller {
 			'href' => $this->url->link('common/home')
 		);
 
-		$data['breadcrumbs'][] = array(
-			'text' => $this->language->get('text_account'),
-			'href' => $this->url->link('account/account', '', true)
-		);
+		if ($logged) {
+			$data['breadcrumbs'][] = array(
+				'text' => $this->language->get('text_account'),
+				'href' => $this->url->link('account/account', '', true)
+			);
+		}
 
 		$data['breadcrumbs'][] = array(
 			'text' => $this->language->get('heading_title'),
@@ -57,14 +59,24 @@ class ControllerAccountWishList extends Controller {
 
 		$data['products'] = array();
 
-		$results = $this->model_account_wishlist->getWishlist();
+		if ($logged) {
+			$results = $this->model_account_wishlist->getWishlist();
+		} else {
+			$results = array();
+
+			if (!empty($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+				foreach ($this->session->data['wishlist'] as $id) {
+					$results[] = array('product_id' => (int)$id);
+				}
+			}
+		}
 
 		foreach ($results as $result) {
 			$product_info = $this->model_catalog_product->getProduct($result['product_id']);
 
 			if ($product_info) {
 				if ($product_info['image']) {
-					$image = $this->model_tool_image->resize($product_info['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_wishlist_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_wishlist_height'));
+					$image = $this->model_tool_image->resize($product_info['image'], 240, 240);
 				} else {
 					$image = false;
 				}
@@ -95,17 +107,22 @@ class ControllerAccountWishList extends Controller {
 					'name'       => $product_info['name'],
 					'model'      => $product_info['model'],
 					'stock'      => $stock,
+					'in_stock'   => $product_info['quantity'] > 0,
 					'price'      => $price,
 					'special'    => $special,
 					'href'       => $this->url->link('product/product', 'product_id=' . $product_info['product_id']),
 					'remove'     => $this->url->link('account/wishlist', 'remove=' . $product_info['product_id'])
 				);
 			} else {
-				$this->model_account_wishlist->deleteWishlist($result['product_id']);
+				if ($logged) {
+					$this->model_account_wishlist->deleteWishlist($result['product_id']);
+				} else {
+					$this->removeFromSession((int)$result['product_id']);
+				}
 			}
 		}
 
-		$data['continue'] = $this->url->link('account/account', '', true);
+		$data['continue'] = $logged ? $this->url->link('account/account', '', true) : $this->url->link('common/home');
 
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
@@ -161,6 +178,22 @@ class ControllerAccountWishList extends Controller {
 		$this->response->setOutput(json_encode($json));
 	}
 
+	private function removeFromSession($product_id) {
+		$wishlist = array();
+
+		if (!empty($this->session->data['wishlist']) && is_array($this->session->data['wishlist'])) {
+			foreach ($this->session->data['wishlist'] as $id) {
+				if ((int)$id != (int)$product_id) {
+					$wishlist[] = $id;
+				}
+			}
+		}
+
+		$this->session->data['wishlist'] = $wishlist;
+
+		return count($wishlist);
+	}
+
 	public function remove() {
 		$this->load->language('account/wishlist');
 
@@ -176,19 +209,7 @@ class ControllerAccountWishList extends Controller {
 
 				$total = $this->model_account_wishlist->getTotalWishlist();
 			} else {
-				$wishlist = array();
-
-				if (isset($this->session->data['wishlist'])) {
-					foreach ($this->session->data['wishlist'] as $id) {
-						if ((int)$id != $product_id) {
-							$wishlist[] = $id;
-						}
-					}
-				}
-
-				$this->session->data['wishlist'] = $wishlist;
-
-				$total = count($wishlist);
+				$total = $this->removeFromSession($product_id);
 			}
 
 			$json['success'] = $this->language->get('text_remove');

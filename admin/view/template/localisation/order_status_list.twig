@@ -46,7 +46,11 @@
               <tbody>
                 {% if order_statuses %}
                 {% for order_status in order_statuses %}
+                {% if order_status.b_color or order_status.t_color %}
+                <tr style="{% if order_status.b_color %}background-color: #{{ order_status.b_color }}; {% endif %}{% if order_status.t_color %}color: #{{ order_status.t_color }}{% endif %}">
+                {% else %}
                 <tr>
+                {% endif %}
                   <td class="text-center">{% if order_status.order_status_id in selected %}
                     <input type="checkbox" name="selected[]" value="{{ order_status.order_status_id }}" checked="checked" />
                     {% else %}

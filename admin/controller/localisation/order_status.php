@@ -174,6 +174,8 @@ class ControllerLocalisationOrderStatus extends Controller {
 		foreach ($results as $result) {
 			$data['order_statuses'][] = array(
 				'order_status_id' => $result['order_status_id'],
+				'b_color'         => isset($result['b_color']) ? $result['b_color'] : '',
+				't_color'         => isset($result['t_color']) ? $result['t_color'] : '',
 				'name'            => $result['name'] . (($result['order_status_id'] == $this->config->get('config_order_status_id')) ? $this->language->get('text_default') : null),
 				'edit'            => $this->url->link('localisation/order_status/edit', 'user_token=' . $this->session->data['user_token'] . '&order_status_id=' . $result['order_status_id'] . $url, true)
 			);
@@ -303,6 +305,24 @@ class ControllerLocalisationOrderStatus extends Controller {
 		} else {
 			$data['order_status'] = array();
 		}
+
+		$status_data = array();
+
+		if (isset($this->request->get['order_status_id'])) {
+			$status_data = $this->model_localisation_order_status->getOrderStatus($this->request->get['order_status_id']);
+		}
+
+		foreach (array('b_color' => '', 't_color' => '', 's_color' => '0') as $key => $default) {
+			if (isset($this->request->post[$key])) {
+				$data[$key] = $this->request->post[$key];
+			} elseif (isset($status_data[$key])) {
+				$data[$key] = $status_data[$key];
+			} else {
+				$data[$key] = $default;
+			}
+		}
+
+		$this->document->addScript('view/javascript/jscolor.js');
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');

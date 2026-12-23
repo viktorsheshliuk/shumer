@@ -315,13 +315,9 @@
                         </div>
                     {% endif %}
 					{% if text_agree %}
-						<div id="agree-block" class="form-check d-flex align-items-center gap-2 mb-3">
-							{% if agree %}
-								<input id="checkoutCheckbox" class="form-check-input" type="checkbox" name="agree" value="1" checked="checked"/>
-							{% else %}
-								<input id="checkoutCheckbox" class="form-check-input" type="checkbox" name="agree" value="1"/>
-							{% endif %}
-							<label class="form-check-label d-flex align-items-center fsz-12 dark-text" for="checkoutCheckbox">{{ text_agree }}</label>
+						<div id="agree-block" class="mb-3">
+							<input type="hidden" name="agree" value="1"/>
+							<p class="fsz-12 dark-text mb-0">{{ text_agree }}</p>
 						</div>
 					{% endif %}
 					<div class="oct-fastorder-payment">
@@ -988,7 +984,6 @@
                 if (json.error) {
                     error = true;
 
-                    if (json.error.warning_agree) $('#checkoutCheckbox').addClass('error_style');
                     if (json.error.shipping_warning) scrollToFreeShipping();
 
                     let html = '';
