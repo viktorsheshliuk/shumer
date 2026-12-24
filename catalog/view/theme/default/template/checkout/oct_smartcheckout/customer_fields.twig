@@ -49,7 +49,7 @@
 					{% endif %}
 				{% else %}
 					{% if key == 'telephone' %}
-						<input type="tel" inputmode="tel" autocomplete="tel" placeholder="+380" class="form-control" id="{{ key }}" name="telephone" value="{{ field.value }}">
+						<input type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___ __ __" maxlength="19" class="form-control js-phone-mask" id="{{ key }}" name="telephone" value="{{ field.value ? field.value : '+38' }}">
 					{% else %}
 						<input type="{{ field.type }}" placeholder="{% if field.localization[language_id].placeholder is not empty %}{{ field.localization[language_id].placeholder }}{% elseif attribute(_context, 'entry_' ~ key) is not empty %}{{ attribute(_context, 'entry_' ~ key) }} {% endif %}" class="form-control" id="{{ key }}" name="{{ key }}" value="{{ field.value }}">
 					{% endif %}

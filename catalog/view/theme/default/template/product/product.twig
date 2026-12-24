@@ -14,154 +14,186 @@
     {% set class = 'col-sm-12' %}
     {% endif %}
     <div id="content" class="{{ class }}">{{ content_top }}
-      <div class="row"> {% if column_left or column_right %}
-        {% set class = 'col-sm-6' %}
-        {% else %}
-        {% set class = 'col-sm-8' %}
-        {% endif %}
-        <div class="{{ class }}"> {% if thumb or images %}
-          <ul class="thumbnails">
-            {% if thumb %}
-            <li><a class="thumbnail" href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" /></a></li>
-            {% endif %}
-            {% if images %}
-            {% for image in images %}
-            <li class="image-additional"><a class="thumbnail" href="{{ image.popup }}" title="{{ heading_title }}"> <img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" /></a></li>
-            {% endfor %}
-            {% endif %}
-          </ul>
-          {% endif %}
-          <ul class="nav nav-tabs">
-            <li class="active"><a href="#tab-description" data-toggle="tab">{{ tab_description }}</a></li>
-            {% if attribute_groups %}
-            <li><a href="#tab-specification" data-toggle="tab">{{ tab_attribute }}</a></li>
-            {% endif %}
-            {% if review_status %}
-            <li><a href="#tab-review" data-toggle="tab">{{ tab_review }}</a></li>
-            {% endif %}
-          </ul>
-          <div class="tab-content">
-            <div class="tab-pane active" id="tab-description">{{ description }}</div>
-            {% if attribute_groups %}
-            <div class="tab-pane" id="tab-specification">
-              <table class="table table-bordered">
-                {% for attribute_group in attribute_groups %}
-                <thead>
-                  <tr>
-                    <td colspan="2"><strong>{{ attribute_group.name }}</strong></td>
-                  </tr>
-                </thead>
-                <tbody>
-                {% for attribute in attribute_group.attribute %}
-                <tr>
-                  <td>{{ attribute.name }}</td>
-                  <td>{{ attribute.text }}</td>
-                </tr>
+      <div class="pp-layout">
+        <div class="pp-main">
+          <nav class="pp-tabs" id="pp-tabs">
+            <a href="#pp-all" class="active">{{ text_all_about }}</a>
+            {% if has_description %}<a href="#pp-description">{{ text_description }}</a>{% endif %}
+            {% if attribute_groups %}<a href="#pp-specs">{{ text_specs }}</a>{% endif %}
+            {% if review_status %}<a href="#pp-reviews">{{ text_reviews_tab }} <span class="pp-count">{{ review_count }}</span></a>{% endif %}
+          </nav>
+
+          <section class="pp-card pp-top" id="pp-all">
+            <div class="pp-gallery">
+              {% if thumb %}
+              <div class="pp-photo">
+                {% if discount_percent > 0 %}<span class="pp-badge">-{{ discount_percent }}%</span>{% endif %}
+                <a href="{{ popup }}" id="pp-photo-link" title="{{ heading_title }}"><img src="{{ thumb }}" id="pp-photo-img" title="{{ heading_title }}" alt="{{ heading_title }}" /></a>
+              </div>
+              {% if images %}
+              <ul class="pp-thumbs">
+                <li class="active"><a href="{{ popup }}" data-main="{{ thumb }}"><img src="{{ thumb }}" alt="{{ heading_title }}" /></a></li>
+                {% for image in images %}
+                <li><a href="{{ image.popup }}" data-main="{{ image.main }}"><img src="{{ image.thumb }}" alt="{{ heading_title }}" /></a></li>
                 {% endfor %}
-                  </tbody>
-                {% endfor %}
-              </table>
+              </ul>
+              {% endif %}
+              {% else %}
+              <div class="pp-photo pp-photo-empty"><i class="fa fa-picture-o"></i></div>
+              {% endif %}
             </div>
-            {% endif %}
-            {% if review_status %}
-            <div class="tab-pane" id="tab-review">
-              <form class="form-horizontal" id="form-review">
-                <div id="review"></div>
-                <h2>{{ text_write }}</h2>
-                {% if review_guest %}
-                <div class="form-group required">
-                  <div class="col-sm-12">
-                    <label class="control-label" for="input-name">{{ entry_name }}</label>
-                    <input type="text" name="name" value="{{ customer_name }}" id="input-name" class="form-control" />
-                  </div>
+            <div class="pp-info">
+              <h1>{{ heading_title }}</h1>
+              <div class="pp-meta">
+                {% if review_status %}
+                <div class="pp-rating">
+                  <span class="pp-stars">{% for i in 1..5 %}<i class="fa {% if rating < i %}fa-star-o{% else %}fa-star{% endif %}"></i>{% endfor %}</span>
+                  <a href="#pp-reviews" class="pp-reviews-link"><i class="fa fa-comment-o"></i> {{ review_count }}</a>
+                  <a href="#pp-reviews" class="pp-write-link" data-open-review="1">{{ text_leave_review }}</a>
                 </div>
-                <div class="form-group required">
-                  <div class="col-sm-12">
-                    <label class="control-label" for="input-review">{{ entry_review }}</label>
-                    <textarea name="text" rows="5" id="input-review" class="form-control"></textarea>
-                    <div class="help-block">{{ text_note }}</div>
-                  </div>
-                </div>
-                <div class="form-group required">
-                  <div class="col-sm-12">
-                    <label class="control-label">{{ entry_rating }}</label>
-                    &nbsp;&nbsp;&nbsp; {{ entry_bad }}&nbsp;
-                    <input type="radio" name="rating" value="1" />
-                    &nbsp;
-                    <input type="radio" name="rating" value="2" />
-                    &nbsp;
-                    <input type="radio" name="rating" value="3" />
-                    &nbsp;
-                    <input type="radio" name="rating" value="4" />
-                    &nbsp;
-                    <input type="radio" name="rating" value="5" />
-                    &nbsp;{{ entry_good }}</div>
-                </div>
-                {{ captcha }}
-                <div class="buttons clearfix">
-                  <div class="pull-right">
-                    <button type="button" id="button-review" data-loading-text="{{ text_loading }}" class="btn btn-primary">{{ button_continue }}</button>
-                  </div>
-                </div>
-                {% else %}
-                {{ text_login }}
                 {% endif %}
-              </form>
+                <div class="pp-ids">
+                  {% if manufacturer %}<span>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></span>{% endif %}
+                  {% if model %}<span>{{ text_model }} {{ model }}</span>{% endif %}
+                </div>
+              </div>
+
+              {% if key_attributes %}
+              <div class="pp-block">
+                <h3 class="pp-block-title">{{ text_key_specs }}</h3>
+                <dl class="pp-dots">
+                  {% for attribute in key_attributes %}
+                  <div><dt>{{ attribute.name }}:</dt><dd>{{ attribute.text }}</dd></div>
+                  {% endfor %}
+                </dl>
+                {% if attribute_groups %}<a href="#pp-specs" class="pp-link">{{ text_all_specs }}</a>{% endif %}
+              </div>
+              {% endif %}
+
+              <div class="pp-block">
+                <h3 class="pp-block-title">{{ text_delivery }}</h3>
+                <div class="pp-service">
+                  <i class="fa fa-truck"></i>
+                  <div><strong>{{ text_delivery_np }}</strong><small>{{ text_delivery_np_time }}</small></div>
+                  <span class="pp-service-note">{{ text_delivery_np_cost }}</span>
+                </div>
+              </div>
+
+              <div class="pp-block">
+                <h3 class="pp-block-title">{{ text_payment }}</h3>
+                <div class="pp-chips">
+                  {# <span><i class="fa fa-credit-card"></i> {{ text_pay_online }}</span> #}
+                  <span><i class="fa fa-university"></i> {{ text_pay_transfer }}</span>
+                  <span><i class="fa fa-money"></i> {{ text_pay_cod }}</span>
+                </div>
+              </div>
             </div>
-            {% endif %}</div>
-        </div>
-        {% if column_left or column_right %}
-        {% set class = 'col-sm-6' %}
-        {% else %}
-        {% set class = 'col-sm-4' %}
-        {% endif %}
-        <div class="{{ class }}">
-          <div class="btn-group">
-            <button type="button" data-toggle="tooltip" class="btn btn-default" title="{{ button_wishlist }}" onclick="wishlist.add('{{ product_id }}');"><i class="fa fa-heart"></i></button>
-            <button type="button" data-toggle="tooltip" class="btn btn-default" title="{{ button_compare }}" onclick="compare.add('{{ product_id }}');"><i class="fa fa-exchange"></i></button>
-          </div>
-          <h1>{{ heading_title }}</h1>
-          <ul class="list-unstyled">
-            {% if manufacturer %}
-            <li>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></li>
-            {% endif %}
-            <li>{{ text_model }} {{ model }}</li>
-            {% if reward %}
-            <li>{{ text_reward }} {{ reward }}</li>
-            {% endif %}
-            <li>{{ text_stock }} {{ stock }}</li>
-          </ul>
-          {% if price %}
-          <ul class="list-unstyled">
-            {% if not special %}
-            <li>
-              <h2>{{ price }}</h2>
-            </li>
-            {% else %}
-            <li><span style="text-decoration: line-through;">{{ price }}</span></li>
-            <li>
-              <h2>{{ special }}</h2>
-            </li>
-            {% endif %}
-            {% if tax %}
-            <li>{{ text_tax }} {{ tax }}</li>
-            {% endif %}
-            {% if points %}
-            <li>{{ text_points }} {{ points }}</li>
-            {% endif %}
-            {% if discounts %}
-            <li>
-              <hr>
-            </li>
-            {% for discount in discounts %}
-            <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
-            {% endfor %}
-            {% endif %}
-          </ul>
+          </section>
+
+          {% if has_description %}
+          <section class="pp-card" id="pp-description">
+            <h2 class="pp-title"><i class="fa fa-file-text-o"></i> {{ text_description }}</h2>
+            <div class="pp-collapsible" id="pp-desc-box"><div class="pp-desc">{{ description }}</div></div>
+            <button type="button" class="pp-more" id="pp-desc-more" data-more="{{ text_show_more }}" data-less="{{ text_show_less }}" hidden>{{ text_show_more }}</button>
+          </section>
           {% endif %}
-          <div id="product"> {% if options %}
-            <hr>
-            <h3>{{ text_option }}</h3>
+
+          {% if attribute_groups %}
+          <section class="pp-card" id="pp-specs">
+            <h2 class="pp-title"><i class="fa fa-list-ul"></i> {{ text_specs }}</h2>
+            {% for attribute_group in attribute_groups %}
+            <h3 class="pp-block-title">{{ attribute_group.name }}</h3>
+            <dl class="pp-dots pp-dots-lg">
+              {% for attribute in attribute_group.attribute %}
+              <div><dt>{{ attribute.name }}</dt><dd>{{ attribute.text }}</dd></div>
+              {% endfor %}
+            </dl>
+            {% endfor %}
+          </section>
+          {% endif %}
+
+          {% if review_status %}
+          <section class="pp-card" id="pp-reviews">
+            <div class="pp-title-row">
+              <h2 class="pp-title"><i class="fa fa-star-o"></i> {{ text_reviews_tab }}</h2>
+              <button type="button" class="pp-btn-soft" id="pp-review-toggle">+ {{ text_add_review }}</button>
+            </div>
+            <form class="form-horizontal pp-review-form" id="form-review" hidden>
+              <h3 class="pp-block-title">{{ text_write }}</h3>
+              {% if review_guest %}
+              <div class="form-group required">
+                <div class="col-sm-12">
+                  <label class="control-label" for="input-name">{{ entry_name }}</label>
+                  <input type="text" name="name" value="{{ customer_name }}" id="input-name" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group required">
+                <div class="col-sm-12">
+                  <label class="control-label" for="input-review">{{ entry_review }}</label>
+                  <textarea name="text" rows="5" id="input-review" class="form-control"></textarea>
+                  <div class="help-block">{{ text_note }}</div>
+                </div>
+              </div>
+              <div class="form-group required">
+                <div class="col-sm-12">
+                  <label class="control-label">{{ entry_rating }}</label>
+                  &nbsp;&nbsp;&nbsp; {{ entry_bad }}&nbsp;
+                  <input type="radio" name="rating" value="1" />
+                  &nbsp;
+                  <input type="radio" name="rating" value="2" />
+                  &nbsp;
+                  <input type="radio" name="rating" value="3" />
+                  &nbsp;
+                  <input type="radio" name="rating" value="4" />
+                  &nbsp;
+                  <input type="radio" name="rating" value="5" />
+                  &nbsp;{{ entry_good }}</div>
+              </div>
+              {{ captcha }}
+              <div class="buttons clearfix">
+                <div class="pull-right">
+                  <button type="button" id="button-review" data-loading-text="{{ text_loading }}" class="btn btn-primary">{{ button_continue }}</button>
+                </div>
+              </div>
+              {% else %}
+              {{ text_login }}
+              {% endif %}
+            </form>
+            <div id="review"></div>
+          </section>
+          {% endif %}
+        </div>
+
+        <aside class="pp-aside">
+          <div class="pp-buy" id="product">
+            <div class="pp-buy-top">
+              <span class="pp-stock {% if in_stock %}is-in{% else %}is-out{% endif %}">{% if in_stock %}{{ text_instock }}{% else %}{{ stock }}{% endif %}</span>
+              <button type="button" class="pc-wish pp-wish{% if in_wishlist %} is-active{% endif %}" data-product-id="{{ product_id }}" title="{{ button_wishlist }}" aria-label="{{ button_wishlist }}" onclick="wishlist.toggle(this, '{{ product_id }}');"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 22 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.0013 4.84301L10.9999 4.84019M10.9999 4.84019C10.5285 3.86381 9.36871 1.5 6.39007 1.5C3.8405 1.5 1.49652 4.1502 1.59063 7.03594C1.6542 9.18014 3.09635 10.9345 4.79027 12.5914C6.47739 14.2416 8.06091 15.7312 9.20677 16.794C10.2221 17.7357 11.7802 17.7353 12.7952 16.7933C13.9413 15.7296 15.5248 14.2393 17.2096 12.5914C18.9035 10.9345 20.3457 9.18014 20.4092 7.03594C20.5033 4.1502 18.1594 1.5 15.6098 1.5C12.6312 1.5 11.4713 3.86381 10.9999 4.84019ZM10.9999 4.84019L10.9986 4.84301"/></svg></button>
+            </div>
+            {% if price %}
+            <div class="pp-price">
+              {% if not special %}
+              <span class="pp-price-now">{{ price }}</span>
+              {% else %}
+              <span class="pp-price-now pp-price-sale">{{ special }}</span>
+              <span class="pp-price-old">{{ price }}</span>
+              {% endif %}
+            </div>
+            {% if tax %}<div class="pp-note">{{ text_tax }} {{ tax }}</div>{% endif %}
+            {% if points %}<div class="pp-note">{{ text_points }} {{ points }}</div>{% endif %}
+            {% if reward %}<div class="pp-note">{{ text_reward }} {{ reward }}</div>{% endif %}
+            {% if discounts %}
+            <ul class="pp-discounts">
+              {% for discount in discounts %}
+              <li>{{ discount.quantity }}{{ text_discount }}<strong>{{ discount.price }}</strong></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+            {% endif %}
+
+            {% if options %}
+            <div class="pp-options">
+            <h3 class="pp-block-title">{{ text_option }}</h3>
             {% for option in options %}
             {% if option.type == 'select' %}
             <div class="form-group{% if option.required %} required {% endif %}">
@@ -259,6 +291,7 @@
             </div>
             {% endif %}
             {% endfor %}
+            </div>
             {% endif %}
             {% if recurrings %}
             <hr>
@@ -273,26 +306,24 @@
               <div class="help-block" id="recurring-description"></div>
             </div>
             {% endif %}
-            <div class="form-group">
-              <label class="control-label" for="input-quantity">{{ entry_qty }}</label>
-              <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control" />
+
+            <div class="pp-cart">
+              <div class="pp-qty">
+                <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control" aria-label="{{ entry_qty }}" />
+                <div class="pp-qty-btns"><button type="button" data-qty="+1" aria-label="+"><i class="fa fa-plus"></i></button><button type="button" data-qty="-1" aria-label="-"><i class="fa fa-minus"></i></button></div>
+              </div>
               <input type="hidden" name="product_id" value="{{ product_id }}" />
-              <br/>
-              <button type="button" id="button-cart" data-loading-text="{{ text_loading }}" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+              <button type="button" id="button-cart" data-loading-text="{{ text_loading }}" class="btn btn-primary btn-lg pp-cart-btn" {% if not in_stock %}data-out="1"{% endif %}><i class="fa fa-shopping-cart"></i> {{ button_cart }}</button>
             </div>
             {% if minimum > 1 %}
             <div class="alert alert-info"><i class="fa fa-info-circle"></i> {{ text_minimum }}</div>
-            {% endif %}</div>
-          {% if review_status %}
-          <div class="rating">
-            <p>{% for i in 1..5 %}
-              {% if rating < i %}<span class="fa fa-stack"><i class="fa fa-star-o fa-stack-1x"></i></span>{% else %}<span class="fa fa-stack"><i class="fa fa-star fa-stack-1x"></i><i class="fa fa-star-o fa-stack-1x"></i></span>{% endif %}
-              {% endfor %} <a href="" onclick="$('a[href=\'#tab-review\']').trigger('click'); return false;">{{ reviews }}</a> / <a href="" onclick="$('a[href=\'#tab-review\']').trigger('click'); return false;">{{ text_write }}</a></p>
+            {% endif %}
           </div>
-          {% endif %} </div>
+        </aside>
       </div>
+
       {% if products %}
-      <h3>{{ text_related }}</h3>
+      <h3 class="pp-related-title">{{ text_related }}</h3>
       <div class="row"> {% set i = 0 %}
         {% for product in products %}
         {% if column_left and column_right %}
@@ -314,14 +345,14 @@
         {% endif %}
         {% set i = i + 1 %}
         {% endfor %} </div>
-        {% endif %}
-        {% if tags %}
-        <p>{{ text_tags }}
-        {% for i in 0..tags|length - 1 %}
-        {% if i < (tags|length - 1) %} <a href="{{ tags[i].href }}">{{ tags[i].tag }}</a>,
-        {% else %} <a href="{{ tags[i].href }}">{{ tags[i].tag }}</a> {% endif %}
-        {% endfor %} </p>
-        {% endif %}
+      {% endif %}
+      {% if tags %}
+      <p class="pp-tags">{{ text_tags }}
+      {% for i in 0..tags|length - 1 %}
+      {% if i < (tags|length - 1) %} <a href="{{ tags[i].href }}">{{ tags[i].tag }}</a>,
+      {% else %} <a href="{{ tags[i].href }}">{{ tags[i].tag }}</a> {% endif %}
+      {% endfor %} </p>
+      {% endif %}
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
@@ -508,13 +539,73 @@ $('#button-review').on('click', function() {
 });
 
 $(document).ready(function() {
-	$('.thumbnails').magnificPopup({
-		type:'image',
-		delegate: 'a',
-		gallery: {
-			enabled: true
-		}
-	});
+
 });
 //--></script> 
-{{ footer }} 
+<script type="text/javascript"><!--
+$(function() {
+	// gallery
+	$('.pp-thumbs a').on('click', function(e) {
+		e.preventDefault();
+		$('#pp-photo-img').attr('src', $(this).data('main'));
+		$('#pp-photo-link').attr('href', this.href);
+		$(this).parent().addClass('active').siblings().removeClass('active');
+	});
+	$('#pp-photo-link').on('click', function(e) {
+		e.preventDefault();
+		var items = [];
+		var start = 0;
+		var $t = $('.pp-thumbs a');
+		if ($t.length) {
+			$t.each(function(i) { items.push({src: this.href}); if ($(this).parent().hasClass('active')) start = i; });
+		} else {
+			items.push({src: this.href});
+		}
+		$.magnificPopup.open({items: items, type: 'image', gallery: {enabled: items.length > 1}}, start);
+	});
+
+	// quantity stepper
+	$('.pp-qty-btns button').on('click', function() {
+		var $i = $('#input-quantity');
+		var min = {{ minimum }};
+		var v = (parseInt($i.val(), 10) || min) + parseInt($(this).data('qty'), 10);
+		$i.val(Math.max(min, v)).trigger('change');
+	});
+
+	// description collapse
+	var $box = $('#pp-desc-box');
+	if ($box.length && $box[0].scrollHeight > 420) {
+		$box.addClass('is-collapsed');
+		$('#pp-desc-more').prop('hidden', false).on('click', function() {
+			var open = $box.toggleClass('is-collapsed').hasClass('is-collapsed');
+			$(this).text(open ? $(this).data('more') : $(this).data('less'));
+		});
+	}
+
+	// review form toggle
+	function openReview() { $('#form-review').prop('hidden', false); }
+	$('#pp-review-toggle').on('click', function() { $('#form-review').prop('hidden', function(i, v) { return !v; }); });
+	$('[data-open-review]').on('click', openReview);
+
+	// sticky tabs: smooth scroll + scroll-spy
+	var $tabs = $('#pp-tabs');
+	function offsetTop() { return $tabs.outerHeight() + ($(window).width() < 992 ? $('.sh-header').outerHeight() : 0) + 12; }
+	$('a[href^="#pp-"]').on('click', function(e) {
+		var $t = $($(this).attr('href'));
+		if (!$t.length) return;
+		e.preventDefault();
+		$('html, body').animate({scrollTop: $t.offset().top - offsetTop()}, 300);
+	});
+	var $links = $tabs.find('a');
+	function spy() {
+		var y = $(window).scrollTop() + offsetTop() + 20, cur = $links.first();
+		$links.each(function() {
+			var $t = $($(this).attr('href'));
+			if ($t.length && $t.offset().top <= y) cur = $(this);
+		});
+		$links.removeClass('active'); cur.addClass('active');
+	}
+	$(window).on('scroll resize', spy); spy();
+});
+//--></script>
+{{ footer }}

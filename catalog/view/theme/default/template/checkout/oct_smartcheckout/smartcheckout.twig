@@ -343,6 +343,46 @@
     function updateHiddenPhoneField() { return ''; }
     function initIntlTelInput() {}
 
+    // Маска телефону: +38 (0XX) XXX XX XX (користувач вводить з 0)
+    function formatUaPhone(raw) {
+        let d = String(raw).replace(/\D/g, '');
+        if (d.indexOf('38') === 0) { d = d.slice(2); }
+        else if (d.indexOf('8') === 0) { d = d.slice(1); }
+        if (d.length && d.charAt(0) !== '0') { d = '0' + d; }
+        d = d.slice(0, 10);
+        let r = '+38';
+        if (d.length) r += ' (' + d.slice(0, 3);
+        if (d.length >= 3) r += ')';
+        if (d.length > 3) r += ' ' + d.slice(3, 6);
+        if (d.length > 6) r += ' ' + d.slice(6, 8);
+        if (d.length > 8) r += ' ' + d.slice(8, 10);
+        return r;
+    }
+    $(document).on('input', '.js-phone-mask', function (e) {
+        const el = this;
+        const type = (e.originalEvent && e.originalEvent.inputType) || '';
+        const prev = el.dataset.prevDigits || '';
+        let digits = el.value.replace(/\D/g, '');
+        if (type.indexOf('delete') === 0) {
+            // видалено символ форматування (дужка/пробіл) — видаляємо й останню цифру
+            if (digits.length >= prev.length && digits.length > 2) digits = digits.slice(0, -1);
+            // видалено частину префікса +38 — очищаємо номер
+            if (digits.length < 2) digits = '';
+        }
+        el.value = formatUaPhone(digits);
+        el.dataset.prevDigits = el.value.replace(/\D/g, '');
+        $(el).removeClass('is-invalid');
+    });
+    $(document).on('focus', '.js-phone-mask', function () {
+        this.value = formatUaPhone(this.value);
+        this.dataset.prevDigits = this.value.replace(/\D/g, '');
+    });
+    $(document).on('blur', '.js-phone-mask', function () {
+        const digits = this.value.replace(/\D/g, '');
+        if (digits.length <= 2) { this.value = '+38'; return; }
+        $(this).toggleClass('is-invalid', digits.length !== 12);
+    });
+
     $(function () {
         const $block = $('.oct-fastorder-payment');
         if ($block.length && !$block.data('default-html')) {

@@ -32,6 +32,27 @@ $_['text_semi_month']          = 'Півмісяця';
 $_['text_month']               = 'Місяць';
 $_['text_year']                = 'Рік';
 $_['text_benefits']            = 'Переваги:';
+$_['text_all_about']           = 'Все про товар';
+$_['text_description']         = 'Опис';
+$_['text_specs']               = 'Характеристики';
+$_['text_reviews_tab']         = 'Відгуки';
+$_['text_key_specs']           = 'Основні характеристики';
+$_['text_all_specs']           = 'Всі характеристики';
+$_['text_out_of_stock']        = 'Немає в наявності';
+$_['text_delivery']            = 'Доставимо цей товар:';
+$_['text_delivery_np']         = 'Нова пошта';
+$_['text_delivery_np_time']    = 'Час доставки 1-3 дні';
+$_['text_delivery_np_cost']    = 'Вартість доставки за тарифами перевізника';
+$_['text_payment']             = 'Оплата';
+$_['text_pay_online']          = 'Оплата карткою онлайн';
+$_['text_pay_transfer']        = 'Банківський переказ';
+$_['text_pay_cod']             = 'Накладений платіж (при отриманні)';
+$_['text_add_review']          = 'Додати відгук';
+$_['text_leave_review']        = 'Залишити відгук';
+$_['text_show_more']           = 'Показати повністю';
+$_['text_show_less']           = 'Згорнути';
+$_['text_no_reviews_yet']      = 'Немає відгуків про цей товар, станьте першим, залиште свій відгук.';
+$_['text_you_save']            = 'Економія';
 
 // Entry
 $_['entry_qty']                = 'Кількість';

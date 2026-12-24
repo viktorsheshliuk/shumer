@@ -3379,21 +3379,32 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
     }
 
 
+    // Нормалізує український номер до +380XXXXXXXXX або повертає false
+    private function normalizeUaPhone($phone) {
+        // літери та інше сміття — одразу відмова
+        if (preg_match('/[^0-9()\-\+ ]/', (string)$phone)) {
+            return false;
+        }
+
+        $d = preg_replace('/\D/', '', $phone);
+
+        if (strpos($d, '380') === 0) {
+            $d = substr($d, 3);
+        } elseif (strpos($d, '80') === 0) {
+            $d = substr($d, 2);
+        } elseif (strpos($d, '0') === 0) {
+            $d = substr($d, 1);
+        }
+
+        if (!preg_match('/^[1-9]\d{8}$/', $d)) {
+            return false;
+        }
+
+        return '+380' . $d;
+    }
+
     private function validatePhone($phone) {
-        
-        $phone = preg_replace("/[^0-9()\-_\+ ]/", '', $phone);
-        
-        $clean_telephone = utf8_strlen(str_replace(['_', '-', '(', ')', '+', ' '], "", $phone));
-        
-        if ($clean_telephone > 20 || $clean_telephone < 3) {
-            return false;
-        }
-        
-        if (!preg_match('/^\+?[0-9\s\-\(\)_]+$/', $phone)) {
-            return false;
-        }
-        
-        return $phone;
+        return $this->normalizeUaPhone($phone);
     }
     
     
@@ -3445,12 +3456,17 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                     $oct_promo_data  = $this->config->get('theme_oct_promo_data');
                     
                     $cleanPhoneDigits = preg_replace('/[^0-9]/', '', $postedTelephone);
-                    
-                    if ($field_settings['required']) {
-                        if (empty($postedTelephone)) {
+                    // порожнє значення: "+380" без цифр
+                    if ($cleanPhoneDigits === '38' || $cleanPhoneDigits === '380') {
+                        $postedTelephone = '';
+                        $cleanPhoneDigits = '';
+                    }
+
+                    if ($field_settings['required'] || $postedTelephone !== '') {
+                        if ($postedTelephone === '') {
                             $json['error']['telephone'] = $this->getErrorMessage($field_settings, $fieldName);
                         } else {
-                            if (utf8_strlen($cleanPhoneDigits) < 3 || utf8_strlen($cleanPhoneDigits) > 15) {
+                            if (!$this->normalizeUaPhone($postedTelephone)) {
                                 $json['error']['telephone'] = $this->getErrorMessage($field_settings, $fieldName);
                             } else {
                                 $isValid = false;

@@ -161,6 +161,14 @@ class ControllerProductProduct extends Controller {
 
 		$product_info = $this->model_catalog_product->getProduct($product_id);
 
+		// запам'ятовуємо переглянуті товари (модуль «Переглянуті товари»)
+		if ($product_info && $product_id) {
+			$viewed = !empty($this->request->cookie['viewed_products']) ? array_map('intval', explode(',', $this->request->cookie['viewed_products'])) : array();
+			$viewed = array_slice(array_unique(array_merge(array($product_id), $viewed)), 0, 20);
+
+			setcookie('viewed_products', implode(',', $viewed), time() + 60 * 60 * 24 * 30, '/');
+		}
+
 		//check product page open from cateory page
 		if (isset($this->request->get['path'])) {
 			$parts = explode('_', (string)$this->request->get['path']);
@@ -285,13 +293,13 @@ class ControllerProductProduct extends Controller {
 			$this->load->model('tool/image');
 
 			if ($product_info['image']) {
-				$data['popup'] = $this->model_tool_image->resize($product_info['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_popup_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_popup_height'));
+				$data['popup'] = $this->model_tool_image->resize($product_info['image'], 1200, 1200);
 			} else {
 				$data['popup'] = '';
 			}
 
 			if ($product_info['image']) {
-				$data['thumb'] = $this->model_tool_image->resize($product_info['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_thumb_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_thumb_height'));
+				$data['thumb'] = $this->model_tool_image->resize($product_info['image'], 600, 600);
 			} else {
 				$data['thumb'] = '';
 			}
@@ -302,8 +310,9 @@ class ControllerProductProduct extends Controller {
 
 			foreach ($results as $result) {
 				$data['images'][] = array(
-					'popup' => $this->model_tool_image->resize($result['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_popup_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_popup_height')),
-					'thumb' => $this->model_tool_image->resize($result['image'], $this->config->get('theme_' . $this->config->get('config_theme') . '_image_additional_width'), $this->config->get('theme_' . $this->config->get('config_theme') . '_image_additional_height'))
+					'popup' => $this->model_tool_image->resize($result['image'], 1200, 1200),
+					'thumb' => $this->model_tool_image->resize($result['image'], 120, 120),
+					'main'  => $this->model_tool_image->resize($result['image'], 600, 600)
 				);
 			}
 
@@ -406,6 +415,42 @@ class ControllerProductProduct extends Controller {
 			$data['share'] = $this->url->link('product/product', 'product_id=' . (int)$this->request->get['product_id']);
 
 			$data['attribute_groups'] = $this->model_catalog_product->getProductAttributes($this->request->get['product_id']);
+
+			// «Основні характеристики»: перші 5 атрибутів
+			$data['key_attributes'] = array();
+
+			foreach ($data['attribute_groups'] as $attribute_group) {
+				foreach ($attribute_group['attribute'] as $attribute) {
+					if (count($data['key_attributes']) < 5) {
+						$data['key_attributes'][] = $attribute;
+					}
+				}
+			}
+
+			$data['review_count'] = (int)$product_info['reviews'];
+			// товар вже у списку бажаних
+			$data['in_wishlist'] = false;
+
+			if ($this->customer->isLogged()) {
+				$this->load->model('account/wishlist');
+
+				foreach ($this->model_account_wishlist->getWishlist() as $row) {
+					if ((int)$row['product_id'] === (int)$product_id) {
+						$data['in_wishlist'] = true;
+					}
+				}
+			} elseif (!empty($this->session->data['wishlist'])) {
+				$data['in_wishlist'] = in_array((int)$product_id, array_map('intval', $this->session->data['wishlist']), true);
+			}
+
+			$data['in_stock'] = ($product_info['quantity'] > 0);
+			$data['has_description'] = (trim(strip_tags($data['description'])) !== '');
+
+			$data['discount_percent'] = 0;
+
+			if ($data['special'] && (float)$product_info['price'] > 0) {
+				$data['discount_percent'] = (int)round((1 - (float)$product_info['special'] / (float)$product_info['price']) * 100);
+			}
 
 			$data['products'] = array();
 
