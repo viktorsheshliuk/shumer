@@ -392,6 +392,17 @@ class ModelCatalogProduct extends Model {
 		return $query->rows;
 	}
 
+	public function getProductOptionValueId($product_id, $product_option_value_id) {
+		$query = $this->db->query("SELECT option_value_id FROM " . DB_PREFIX . "product_option_value WHERE product_id = '" . (int)$product_id . "' AND product_option_value_id = '" . (int)$product_option_value_id . "'");
+
+		return $query->num_rows ? (int)$query->row['option_value_id'] : 0;
+	}
+
+	public function getProductImagesByOptionValueId($product_id, $option_value_ids) {
+		// В этой схеме картинки товара не привязаны к значениям опций
+		return array();
+	}
+
 	public function getProductRelated($product_id) {
 		$product_data = array();
 

@@ -19,6 +19,7 @@ $_['text_message']   = '<p>Ваше повідомлення було відпр
 $_['entry_name']     = 'Ваше ім’я';
 $_['entry_email']    = 'E-Mail адреса';
 $_['entry_enquiry']  = 'Ваше повідомлення';
+$_['button_submit']  = 'Надіслати';
 
 // Email
 $_['email_subject']  = 'Повідомлення від %s';

@@ -30,6 +30,16 @@
                 {% if discount_percent > 0 %}<span class="pp-badge">-{{ discount_percent }}%</span>{% endif %}
                 <a href="{{ popup }}" id="pp-photo-link" title="{{ heading_title }}"><img src="{{ thumb }}" id="pp-photo-img" title="{{ heading_title }}" alt="{{ heading_title }}" /></a>
               </div>
+              <div class="pp-slider" id="pp-slider">
+                {% if discount_percent > 0 %}<span class="pp-badge">-{{ discount_percent }}%</span>{% endif %}
+                <div class="pp-slides">
+                  <a href="{{ popup }}" class="pp-slide"><img src="{{ thumb }}" alt="{{ heading_title }}" /></a>
+                  {% for image in images %}
+                  <a href="{{ image.popup }}" class="pp-slide"><img src="{{ image.main }}" alt="{{ heading_title }}" loading="lazy" /></a>
+                  {% endfor %}
+                </div>
+                {% if images %}<div class="pp-dots"></div>{% endif %}
+              </div>
               {% if images %}
               <ul class="pp-thumbs">
                 <li class="active"><a href="{{ popup }}" data-main="{{ thumb }}"><img src="{{ thumb }}" alt="{{ heading_title }}" /></a></li>
@@ -323,8 +333,8 @@
       </div>
 
       {% if products %}
-      <h3 class="pp-related-title">{{ text_related }}</h3>
-      <div class="row"> {% set i = 0 %}
+      <h2 class="module-title">{{ text_related }}</h2>
+      <div class="row pp-related"> {% set i = 0 %}
         {% for product in products %}
         {% if column_left and column_right %}
         {% set class = 'col-xs-8 col-sm-6' %}
@@ -562,6 +572,36 @@ $(function() {
 			items.push({src: this.href});
 		}
 		$.magnificPopup.open({items: items, type: 'image', gallery: {enabled: items.length > 1}}, start);
+	});
+
+	// mobile slider
+	var $slides = $('#pp-slider .pp-slides');
+	var $slideItems = $slides.find('.pp-slide');
+	var $dots = $('#pp-slider .pp-dots');
+	if ($slideItems.length > 1) {
+		$slideItems.each(function(i) {
+			$('<button type="button" aria-label="' + (i + 1) + '"></button>').toggleClass('active', i === 0).appendTo($dots);
+		});
+		var ticking = false;
+		$slides.on('scroll', function() {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(function() {
+				var el = $slides[0];
+				var idx = Math.round(el.scrollLeft / el.clientWidth);
+				$dots.children().removeClass('active').eq(idx).addClass('active');
+				ticking = false;
+			});
+		});
+		$dots.on('click', 'button', function() {
+			$slides[0].scrollTo({left: $(this).index() * $slides[0].clientWidth, behavior: 'smooth'});
+		});
+	}
+	$slideItems.on('click', function(e) {
+		e.preventDefault();
+		var items = [];
+		$slideItems.each(function() { items.push({src: this.href}); });
+		$.magnificPopup.open({items: items, type: 'image', gallery: {enabled: items.length > 1}}, $(this).index());
 	});
 
 	// quantity stepper

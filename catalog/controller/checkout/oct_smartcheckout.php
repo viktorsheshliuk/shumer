@@ -3409,6 +3409,12 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
     
     
 
+    private function isUkrainianName($value) {
+        $letters = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯабвгґдеєжзиіїйклмнопрстуфхцчшщьюя';
+
+        return (bool) preg_match('/^[' . $letters . ']+(?:[\'’ʼ‘\-][' . $letters . ']+)*$/u', trim($value));
+    }
+
     private function validateFields($fields = array()) {
         $json = [];
 
@@ -3435,11 +3441,15 @@ class ControllerCheckoutOctSmartcheckout extends Controller {
                 case 'firstname':
                     if ($field_settings['required'] && (utf8_strlen($value) < 1 || utf8_strlen($value) > 32)) {
                         $json['error']['firstname'] = $this->getErrorMessage($field_settings, $fieldName);
+                    } elseif ($value !== '' && !isset($json['error']['firstname']) && !$this->isUkrainianName($value)) {
+                        $json['error']['firstname'] = $this->language->get('error_firstname_format');
                     }
                     break;
                 case 'lastname':
                     if ($field_settings['required'] && (utf8_strlen($value) < 1 || utf8_strlen($value) > 32)) {
                         $json['error']['lastname'] = $this->getErrorMessage($field_settings, $fieldName);
+                    } elseif ($value !== '' && !isset($json['error']['lastname']) && !$this->isUkrainianName($value)) {
+                        $json['error']['lastname'] = $this->language->get('error_lastname_format');
                     }
                     break;
                 case 'email':
