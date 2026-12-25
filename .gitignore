@@ -22,6 +22,9 @@ robots.txt
 # Згенеровані мініатюри зображень
 /image/cache/
 
+# Згенерований кеш CSS модуля ocfilter
+/catalog/view/theme/default/stylesheet/ocfilter/ocf.cache.*.css
+
 # Дампи бази та архіви
 *.sql
 *.sql.gz

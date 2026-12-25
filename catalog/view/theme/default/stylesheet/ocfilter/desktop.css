@@ -70,7 +70,7 @@
 .ocf-content{ margin-bottom: 25px; }
 
 /* HEADER */
-.ocf-header{ margin-bottom: 15px; }
+.ocf-header{ margin-bottom: 15px; font-weight: 600; color: #222;}
   .ocf-header .ocf-header-btn{ margin-left: auto; } 
     
 /* SELECTEDS */
@@ -215,7 +215,7 @@
   .ocf-value-color ~ .ocf-value-append{ margin-top: 2px; } 
   
 /* FOOTER */
-.ocf-footer { background-color: #ffffff; position: sticky; bottom: 0; z-index: 3; margin: 15px -10px 0; padding: 10px;}
+.ocf-footer { background-color: #ffffff; position: sticky; bottom: 0; z-index: 3; margin: 15px 0 0; padding: 10px;border-radius: 8px;}
 
 /* POPOVER */
 .ocf-search-btn-popover { min-width: 190px; }

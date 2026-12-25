@@ -1968,6 +1968,12 @@ body {
 	font-size: 22px;
 }
 
+#column-left .module-title.module-title-sm,
+#column-right .module-title.module-title-sm {
+	margin-bottom: 15px;
+	font-size: 18px;
+}
+
 /* fixed colum left + content + right*/
 @media (min-width: 768px) {
     #column-left  .product-layout .col-md-3 {
