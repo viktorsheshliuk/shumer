@@ -714,7 +714,7 @@ class ControllerExtensionModuleOCFilter extends Controller {
     $queries = $this->ocfilter->debug_queries;
 
     uasort($queries, function($a, $b) {
-      return $a['time'] - $b['time'];
+      return $a['time'] <=> $b['time'];
     });
 
     if ($format) {

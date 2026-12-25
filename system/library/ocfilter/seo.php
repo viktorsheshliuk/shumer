@@ -836,7 +836,7 @@ class Seo extends Factory {
       }
       
       uasort($page_groups, function($a, $b) {
-        return $a['name'] < $b['name'];
+        return $b['name'] <=> $a['name'];
       });      
 
       return $page_groups;

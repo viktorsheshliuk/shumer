@@ -68,18 +68,18 @@ class Filter extends Factory {
   public function sortFilters(&$filters_data) {
     uasort($filters_data, function($a, $b) {
       if (($a['sort_order'] == 'begin') != ($b['sort_order'] == 'begin')) {        
-        return ($a['sort_order'] == 'begin') < ($b['sort_order'] == 'begin');
+        return (int)($b['sort_order'] == 'begin') <=> (int)($a['sort_order'] == 'begin');
       }
       
       if (($a['sort_order'] == 'after') != ($b['sort_order'] == 'after')) {        
-        return ($a['sort_order'] == 'after') > ($b['sort_order'] == 'after');
+        return (int)($a['sort_order'] == 'after') <=> (int)($b['sort_order'] == 'after');
       }      
       
       if ($a['sort_order'] != $b['sort_order']) {
-        return $a['sort_order'] > $b['sort_order'];
+        return $a['sort_order'] <=> $b['sort_order'];
       }      
       
-      return $b['name'] < $a['name'];
+      return $a['name'] <=> $b['name'];
     });   
     
     $filters_data = array_values($filters_data);
