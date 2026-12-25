@@ -612,7 +612,7 @@ textarea.ocf-form-control:focus {
 
 .ocf-theme-light .ocf-value-count { background-color: #eceef2; border-radius: 50px; color: #46494e; }
 
-.ocf-theme-light .ocf-footer { background-color: #ffffff; box-shadow: -10px -10px 10px 0px #ffffff; }
+.ocf-theme-light .ocf-footer { background-color: #ffffff;}
 
 .ocf-theme-light .ocf-search-btn-static:hover,
 .ocf-theme-light .ocf-search-btn-popover:hover {

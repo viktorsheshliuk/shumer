@@ -290,7 +290,7 @@
   border-radius: 5px;          
 }
 
-.ocf-theme-light .ocf-footer:after{ content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; box-shadow: 10px -10px 10px 0px #ffffff; z-index: -1;}
+.ocf-theme-light .ocf-footer:after{ content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: -1;}
 
 /* LIGHT BLOCK THEME */
 .ocf-theme-light-block .ocf-selected-card { box-shadow: 0 0 16px rgb(0 0 0 / 15%); border-radius: 5px; }

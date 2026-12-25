@@ -349,7 +349,7 @@ body { min-height: 100%!important; /*height: -webkit-fill-available;*/ }
 .ocf-theme-light .ocf-dropdown.ocf-open .ocf-filter-header,
 .ocf-theme-light .ocf-open .ocf-filter-header { background-color: #eceef2; color: #000; }
 
-.ocf-theme-light .ocf-footer { box-shadow: -10px -10px 10px 0px #ffffff; }
+/* .ocf-theme-light .ocf-footer { box-shadow: -10px -10px 10px 0px #ffffff; } */
 .ocf-theme-light.ocf-mobile-right .ocf-footer{ box-shadow: 10px -10px 10px 0px #ffffff; }
 
 /* LIGHT BLOCK THEME */
