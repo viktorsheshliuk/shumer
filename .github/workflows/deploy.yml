@@ -3,7 +3,7 @@ name: Deploy OpenCart 3 via FTP
 on:
   push:
     branches:
-      - master
+      - main
 
 concurrency:
   group: stage-deploy
