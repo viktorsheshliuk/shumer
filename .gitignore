@@ -16,6 +16,9 @@ robots.txt
 !/system/storage/**/index.html
 !/system/storage/**/.htaccess
 
+# Зображення
+/image/catalog/demo/
+
 # Згенеровані мініатюри зображень
 /image/cache/
 
@@ -41,3 +44,25 @@ desktop.ini
 
 CLAUDE.md
 /LOCAL
+# Паролі Basic Auth
+.htpasswd
+
+# Резервні копії OpenCart
+/system/storage/backup/*
+!/system/storage/backup/index.html
+
+# Логи PHP
+php_errors.log
+*.log
+!/system/storage/logs/index.html
+
+# Змінні оточення та ключі
+.env
+*.pem
+*.key
+
+# Залежності та тимчасові файли
+node_modules/
+*.tmp
+*.orig
+*.rej
