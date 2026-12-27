@@ -1030,6 +1030,9 @@ div.required .control-label:before {
 		box-shadow: none;
 		background: #f7f7f7;
 	}
+	.sh-catalog .dropdown-backdrop {
+		display: none;
+	}
 	.sh-categories > li {
 		margin-bottom: 8px;
 	}
